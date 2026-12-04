@@ -51,7 +51,7 @@
       font-size: 16px;
       line-height: 1.4;
       min-height: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       overscroll-behavior-y: none;
     }
 
@@ -59,6 +59,18 @@
     body {
       padding-top: env(safe-area-inset-top);
       padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 24px);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top);
+      background: var(--bg-main);
+      z-index: 60;
+      pointer-events: none;
     }
 
     .app-container {
@@ -386,11 +398,6 @@
       gap: 8px;
     }
 
-    .btn-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
 
     .chip-btn {
       background: var(--bg-card-elevated);
@@ -552,16 +559,42 @@
       padding: 14px;
     }
 
+    .stat-card-wide {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
     .stat-label {
       font-size: 0.78rem;
       color: var(--text-muted);
       margin-bottom: 4px;
     }
 
+    .stat-card-wide .stat-label {
+      margin-bottom: 0;
+    }
+
     .stat-val {
       font-size: 1.35rem;
       font-weight: 900;
       color: var(--success);
+    }
+
+    .stat-val.amber {
+      font-size: 1.15rem;
+      color: #fbbf24;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.25;
     }
 
     .order-item {
@@ -649,6 +682,17 @@
       font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
+      min-width: 84px;
+      text-align: center;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .del-btn.confirm-del {
+      background: rgba(239, 68, 68, 0.32);
+      border-color: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px var(--danger);
     }
 
     .empty-state {
@@ -821,7 +865,7 @@
 <body>
 
   <!-- Всплывающее уведомление -->
-  <div id="toast" class="toast" role="status" aria-live="polite">Тарифы сброшены</div>
+  <div id="toast" class="toast" role="status" aria-live="polite">Скопировано!</div>
 
   <!-- Модальное окно добавления адреса при записи заказа -->
   <div id="orderModal" class="modal-backdrop">
@@ -873,24 +917,24 @@
           <div>
             <div class="summary-label">Итого клиенту</div>
             <div class="total-price-row">
-              <div id="totalPriceDisplay" class="total-price">5 000 ₽</div>
+              <div id="totalPriceDisplay" class="total-price">4&nbsp;000&nbsp;₽</div>
               <span id="minBadge" class="badge-min">Минималка</span>
             </div>
           </div>
           <div class="per-person-box">
             <div class="summary-label" id="perPersonLabel">Каждому (×3)</div>
-            <div id="perPersonDisplay" class="per-person-val">1 500 ₽</div>
-            <div id="driverFeeNote" class="driver-fee-note visible">+500 ₽ водителю</div>
+            <div id="perPersonDisplay" class="per-person-val">1&nbsp;333&nbsp;₽</div>
+            <div id="driverFeeNote" class="driver-fee-note"></div>
           </div>
         </div>
         <div class="summary-metrics">
           <div class="metric-pill">
             <span>Объём:</span>
-            <strong id="volumeDisplay">30.0 м³</strong>
+            <strong id="volumeDisplay">25.0&nbsp;м³</strong>
           </div>
           <div class="metric-pill">
             <span>Время:</span>
-            <strong id="timeDisplay">~2 ч</strong>
+            <strong id="timeDisplay">~1.5&nbsp;ч</strong>
           </div>
         </div>
       </div>
@@ -899,7 +943,7 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title">Площадь участка (м²)</span>
-          <span class="card-value-badge" id="areaBadge">100 м²</span>
+          <span class="card-value-badge" id="areaBadge">100&nbsp;м²</span>
         </div>
         <div class="input-row">
           <input type="range" id="areaSlider" min="20" max="300" step="5" value="100">
@@ -916,12 +960,12 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title">Высота снега (см)</span>
-          <span class="card-value-badge" id="heightBadge">30 см</span>
+          <span class="card-value-badge" id="heightBadge">25&nbsp;см</span>
         </div>
         <input type="range" id="heightSlider" min="10" max="70" step="5" value="25">
         <div class="btn-grid-3" style="margin-top: 8px;">
           <button type="button" class="chip-btn height-preset" data-val="15">Щиколотка<small>15 см</small></button>
-          <button type="button" class="chip-btn height-preset active" data-val="30">Голень<small>30 см</small></button>
+          <button type="button" class="chip-btn height-preset" data-val="30">Голень<small>30 см</small></button>
           <button type="button" class="chip-btn height-preset" data-val="45">Колено<small>45 см</small></button>
         </div>
       </div>
@@ -933,8 +977,8 @@
         </div>
         <div class="btn-grid-3" id="snowGroup">
           <button type="button" class="chip-btn active" data-k="1.0">Пухляк<small>×1.0</small></button>
-          <button type="button" class="chip-btn" data-k="1.8">Мокрый<small>×1.8</small></button>
-          <button type="button" class="chip-btn" data-k="2.5">Наст / лёд<small>×2.5</small></button>
+          <button type="button" class="chip-btn" data-k="1.5">Мокрый<small>×1.5</small></button>
+          <button type="button" class="chip-btn" data-k="1.9">Наст / лёд<small>×1.9</small></button>
         </div>
       </div>
 
@@ -945,8 +989,8 @@
         </div>
         <div class="btn-grid-3" id="carryGroup">
           <button type="button" class="chip-btn active" data-k="1.0">Рядом<small>×1.0</small></button>
-          <button type="button" class="chip-btn" data-k="1.7">Носить 10–15м<small>×1.7</small></button>
-          <button type="button" class="chip-btn" data-k="2.0">В кузов / технику<small>×2.0</small></button>
+          <button type="button" class="chip-btn" data-k="1.4">Носить 10–15м<small>×1.4</small></button>
+          <button type="button" class="chip-btn" data-k="1.6">В кузов / технику<small>×1.6</small></button>
         </div>
       </div>
 
@@ -956,8 +1000,8 @@
           <span class="card-title">Выезд за ЕКАД / бензин</span>
         </div>
         <div class="btn-grid-3" id="fuelGroup" style="margin-bottom: 14px;">
-          <button type="button" class="chip-btn" data-fuel="0">0 ₽</button>
-          <button type="button" class="chip-btn active" data-fuel="500">+500 ₽</button>
+          <button type="button" class="chip-btn active" data-fuel="0">0 ₽</button>
+          <button type="button" class="chip-btn" data-fuel="500">+500 ₽</button>
           <button type="button" class="chip-btn" data-fuel="700">+700 ₽</button>
           <button type="button" class="chip-btn" data-fuel="1000">+1000 ₽</button>
           <button type="button" class="chip-btn" data-fuel="1200">+1200 ₽</button>
@@ -984,7 +1028,7 @@
           <button type="button" class="chip-btn" data-mode="fix">Точный фикс</button>
         </div>
 
-        <div id="replyPreview" class="reply-box">Здравствуйте! По вашим параметрам (примерно 100 м², снег ~30 см) ориентировочно выйдет 4 500 – 5 500 ₽ под ключ. Приедем втроём со всем инструментом, управимся примерно за 2 ч. Точную сумму зафиксируем на месте за минуту, как увидим снег. На какое время вам удобно?</div>
+        <div id="replyPreview" class="reply-box">Здравствуйте! По вашим параметрам (примерно 100&nbsp;м², снег ~25&nbsp;см) ориентировочно выйдет 3&nbsp;500 – 4&nbsp;500&nbsp;₽ под ключ. Приедем втроём со всем инструментом, управимся примерно за 1.5&nbsp;ч. Точную сумму зафиксируем на месте за минуту, как увидим снег. На какое время вам удобно?</div>
 
         <button type="button" class="primary-btn" id="copyReplyBtn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1007,6 +1051,7 @@
 1) Где территориально находитесь (район / посёлок)?
 2) Снег свежий или уже слежался / есть корка льда?
 3) Есть куда откидывать рядом или нужно носить?
+4) Примерные размеры участка (хотя бы на глаз или на сколько машин парковка)?
 
 За 5 минут прикинем объём и назовём точную цену за всю работу.</div>
         <button type="button" class="primary-btn copy-tpl-btn" data-target="tpl-1">Копировать</button>
@@ -1037,11 +1082,17 @@
       <div class="stats-grid">
         <div class="stat-card">
           <div class="stat-label">Выполнено бригадой</div>
-          <div class="stat-val" id="statTotalEarned">0 ₽</div>
+          <div class="stat-val" id="statTotalEarned">0&nbsp;₽</div>
+          <div class="stat-sub" id="statWorkBreakdown">Работа: 0&nbsp;₽ + бензин: 0&nbsp;₽</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">Заработано на одного</div>
-          <div class="stat-val" id="statPerPerson">0 ₽</div>
+          <div class="stat-val" id="statPerPerson">0&nbsp;₽</div>
+          <div class="stat-sub">Доля от чистой работы</div>
+        </div>
+        <div class="stat-card stat-card-wide">
+          <div class="stat-label">Водителю (бензин)</div>
+          <div class="stat-val amber" id="statDriverFuel">0&nbsp;₽</div>
         </div>
       </div>
 
@@ -1061,11 +1112,11 @@
           <input type="number" id="settingBaseRate" class="setting-input" inputmode="numeric" min="50" max="1000" step="10">
         </div>
         <div class="setting-row">
-          <label for="settingMinPrice">Минималка за работу (₽)</label>
-          <input type="number" id="settingMinPrice" class="setting-input" inputmode="numeric" min="500" max="20000" step="100">
+          <label for="settingMinPerPerson">Минималка на 1 чел (₽)</label>
+          <input type="number" id="settingMinPerPerson" class="setting-input" inputmode="numeric" min="500" max="5000" step="100">
         </div>
         <button type="button" class="chip-btn reset-btn" style="width: 100%; margin-top: 6px;" id="resetSettingsBtn">
-          Сбросить тарифы (150 ₽/м³, мин. 2 000 ₽)
+          Сбросить тарифы (150 ₽/м³, мин. 1 000 ₽/чел)
         </button>
       </div>
 
@@ -1119,22 +1170,21 @@
     </button>
   </nav>
 
-  
-
-
 <script>
 function runSnegoschetchikApp() {
       'use strict';
 
       // ==================== БАЗОВЫЕ НАСТРОЙКИ РАСЧЁТА ====================
       const BASE_RATE = 150;            // руб за 1 м³ пухляка с откидыванием рядом
-      const MIN_WORK_PRICE = 2000;      // минимальная стоимость самой работы (без учёта бензина)
+      const MIN_PER_PERSON = 1000;      // минималка на 1 человека (без учёта бензина)
       const BASE_SPEED_PER_PERSON = 5;  // м³/час на одного человека (пухляк, кидать рядом)
+      const NBSP = '\u00A0';
 
       // Код Service Worker (sw.js) — кэширует страницу для 100% работы без интернета
       var SW_SOURCE_CODE = [
-        "const CACHE_NAME = 'snegoschetchik-pwa-v2';",
+        "const CACHE_NAME = 'snegoschetchik-pwa-v3.3';",
         "const ASSETS = ['./', './index.html'];",
+        "const NETWORK_TIMEOUT_MS = 3000;",
         "",
         "self.addEventListener('install', (event) => {",
         "  event.waitUntil(",
@@ -1154,16 +1204,50 @@ function runSnegoschetchikApp() {
         "",
         "self.addEventListener('fetch', (event) => {",
         "  if (event.request.method !== 'GET') return;",
+        "  if (!event.request.url.startsWith(self.location.origin)) return;",
+        "",
+        "  const networkFetch = fetch(event.request).then((res) => {",
+        "    if (res && res.status === 200) {",
+        "      const copy = res.clone();",
+        "      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));",
+        "    }",
+        "    return res;",
+        "  });",
+        "",
+        "  const fallbackFromCache = () =>",
+        "    caches.match(event.request).then((r) => r || caches.match('./index.html'));",
+        "",
         "  event.respondWith(",
-        "    fetch(event.request)",
-        "      .then((res) => {",
-        "        if (res && res.status === 200) {",
-        "          const copy = res.clone();",
-        "          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));",
-        "        }",
-        "        return res;",
-        "      })",
-        "      .catch(() => caches.match(event.request).then((r) => r || caches.match('./index.html')))",
+        "    new Promise((resolve, reject) => {",
+        "      let settled = false;",
+        "      const timer = setTimeout(() => {",
+        "        fallbackFromCache().then((cached) => {",
+        "          if (cached && !settled) {",
+        "            settled = true;",
+        "            resolve(cached);",
+        "          }",
+        "        });",
+        "      }, NETWORK_TIMEOUT_MS);",
+        "",
+        "      networkFetch",
+        "        .then((res) => {",
+        "          clearTimeout(timer);",
+        "          if (!settled) {",
+        "            settled = true;",
+        "            resolve(res);",
+        "          }",
+        "        })",
+        "        .catch(() => {",
+        "          clearTimeout(timer);",
+        "          if (!settled) {",
+        "            fallbackFromCache().then((cached) => {",
+        "              settled = true;",
+        "              if (cached) resolve(cached);",
+        "              else reject(new Error('Offline and not cached'));",
+        "            });",
+        "          }",
+        "        });",
+        "    })",
         "  );",
         "});"
       ].join('\n');
@@ -1291,7 +1375,7 @@ function runSnegoschetchikApp() {
         var STORAGE_SETTINGS = 'snegoschetchik_settings_v2';
         var STORAGE_ORDERS = 'snegoschetchik_orders_v2';
         var STORAGE_DRAFT = 'snegoschetchik_draft_v2';
-        var DEFAULT_SETTINGS = { baseRate: BASE_RATE, minPrice: MIN_WORK_PRICE };
+        var DEFAULT_SETTINGS = { baseRate: BASE_RATE, minPerPerson: MIN_PER_PERSON };
 
         // Безопасные обёртки для localStorage
         function readJSON(key, fallback) {
@@ -1308,20 +1392,20 @@ function runSnegoschetchikApp() {
           } catch (e) {}
         }
 
-        // Мягкая миграция старых коэффициентов черновика (чтобы не слетала подсветка кнопок)
+        // Мягкая миграция старых коэффициентов черновика (v1/v2 → v3)
         function normalizeKSnow(val) {
           var n = Number(val);
-          if (n === 1.0 || n === 1.8 || n === 2.5) return n;
-          if (n === 1.4) return 1.8; // старый «Мокрый»
-          if (n === 1.7) return 2.5; // старый «Наст / лёд»
+          if (n === 1.0 || n === 1.5 || n === 1.9) return n;
+          if (n === 1.4 || n === 1.8) return 1.5; // старый «Мокрый»
+          if (n === 1.7 || n === 2.5) return 1.9; // старый «Наст / лёд»
           return 1.0;
         }
 
         function normalizeKCarry(val) {
           var n = Number(val);
-          if (n === 1.0 || n === 1.7 || n === 2.0) return n;
-          if (n === 1.35) return 1.7; // старый «Носить 10–15м»
-          if (n === 1.6) return 2.0;  // старый «Крыша / груз»
+          if (n === 1.0 || n === 1.4 || n === 1.6) return n;
+          if (n === 1.35 || n === 1.7) return 1.4; // старый «Носить 10–15м»
+          if (n === 2.0) return 1.6;               // старый «В кузов / технику»
           return 1.0;
         }
 
@@ -1336,6 +1420,14 @@ function runSnegoschetchikApp() {
         var savedOrders = readJSON(STORAGE_ORDERS, []);
         if (!Array.isArray(savedOrders)) savedOrders = [];
 
+        // Миграция настроек: сохраняем baseRate, но при отсутствии minPerPerson подставляем 1000
+        var migratedBaseRate = (savedSettings && Number(savedSettings.baseRate) >= 50 && Number(savedSettings.baseRate) <= 1000)
+          ? Number(savedSettings.baseRate)
+          : DEFAULT_SETTINGS.baseRate;
+        var migratedMinPerPerson = (savedSettings && typeof savedSettings.minPerPerson !== 'undefined' && Number(savedSettings.minPerPerson) >= 500 && Number(savedSettings.minPerPerson) <= 5000)
+          ? Number(savedSettings.minPerPerson)
+          : DEFAULT_SETTINGS.minPerPerson;
+
         // Состояние приложения (восстанавливается после сворачивания)
         var state = {
           area: (savedDraft && Number(savedDraft.area)) || 100,
@@ -1346,11 +1438,16 @@ function runSnegoschetchikApp() {
           crewSize: (savedDraft && Number(savedDraft.crewSize)) || 3,
           replyMode: (savedDraft && savedDraft.replyMode === 'fix') ? 'fix' : 'range',
           settings: {
-            baseRate: (savedSettings && Number(savedSettings.baseRate)) || DEFAULT_SETTINGS.baseRate,
-            minPrice: (savedSettings && Number(savedSettings.minPrice)) || DEFAULT_SETTINGS.minPrice
+            baseRate: migratedBaseRate,
+            minPerPerson: migratedMinPerPerson
           },
           orders: savedOrders
         };
+
+        // Если старые настройки не содержали minPerPerson — аккуратно дописываем его
+        if (savedSettings && typeof savedSettings.minPerPerson === 'undefined') {
+          writeJSON(STORAGE_SETTINGS, state.settings);
+        }
 
         function saveDraft() {
           writeJSON(STORAGE_DRAFT, {
@@ -1373,12 +1470,12 @@ function runSnegoschetchikApp() {
         }
 
         function fmt(num) {
-          return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+          return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
         }
 
         function formatDuration(hours) {
-          if (hours === 0.5) return '30 мин';
-          return hours + ' ч';
+          if (hours === 0.5) return '30' + NBSP + 'мин';
+          return hours + NBSP + 'ч';
         }
 
         function escapeHtml(str) {
@@ -1402,18 +1499,22 @@ function runSnegoschetchikApp() {
           }, 2000);
         }
 
-        // Копирование текста (сначала execCommand для надёжности в iframe/iOS, затем Clipboard API)
-        function copyText(text, successMsg) {
+        // Копирование текста (Clipboard API на HTTPS без скачков скролла, execCommand как резерв)
+        function fallbackCopyExec(text, successMsg) {
           var ok = false;
           try {
             var ta = document.createElement('textarea');
             ta.value = text;
             ta.setAttribute('readonly', '');
             ta.style.position = 'fixed';
+            ta.style.top = '0';
+            ta.style.left = '0';
+            ta.style.width = '1px';
+            ta.style.height = '1px';
             ta.style.opacity = '0';
-            ta.style.left = '-9999px';
+            ta.style.fontSize = '16px';
             document.body.appendChild(ta);
-            ta.focus();
+            ta.focus({ preventScroll: true });
             ta.select();
             ta.setSelectionRange(0, text.length);
             ok = document.execCommand('copy');
@@ -1421,21 +1522,19 @@ function runSnegoschetchikApp() {
           } catch (e) {
             ok = false;
           }
+          showToast(ok ? (successMsg || 'Скопировано!') : 'Выделите текст и скопируйте вручную');
+        }
 
-          if (ok) {
-            showToast(successMsg || 'Скопировано!');
-            return;
-          }
-
-          if (navigator.clipboard && navigator.clipboard.writeText) {
+        function copyText(text, successMsg) {
+          if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
             navigator.clipboard.writeText(text).then(function () {
               showToast(successMsg || 'Скопировано!');
             }).catch(function () {
-              showToast('Выделите текст и скопируйте вручную');
+              fallbackCopyExec(text, successMsg);
             });
-          } else {
-            showToast('Выделите текст и скопируйте вручную');
+            return;
           }
+          fallbackCopyExec(text, successMsg);
         }
 
         // Расчёт стоимости, долей и времени
@@ -1447,13 +1546,14 @@ function runSnegoschetchikApp() {
           var kThrow = Number(state.kCarry) || 1.0;
           var travelFee = Number(state.fuelExtra) || 0;
           var baseRate = Number(state.settings.baseRate) || BASE_RATE;
-          var minWorkPrice = Number(state.settings.minPrice) || MIN_WORK_PRICE;
+          var minPerPerson = Number(state.settings.minPerPerson) || MIN_PER_PERSON;
 
           var volume = area * (heightCm / 100);
           var rawWorkPrice = volume * baseRate * kDensity * kThrow;
-          var roundedWorkPrice = Math.round(rawWorkPrice / 100) * 100;
-          var isMin = roundedWorkPrice <= minWorkPrice;
+          var roundedWorkPrice = Math.ceil((rawWorkPrice - 1e-9) / 500) * 500;
+          var minWorkPrice = minPerPerson * peopleCount;
           var workPrice = Math.max(roundedWorkPrice, minWorkPrice);
+          var isMin = (workPrice === minWorkPrice) && (rawWorkPrice < minWorkPrice - 1e-9);
           var totalClient = workPrice + travelFee;
           var perPerson = Math.round(workPrice / peopleCount);
 
@@ -1462,6 +1562,7 @@ function runSnegoschetchikApp() {
 
           return {
             V: volume,
+            minWorkPrice: minWorkPrice,
             workPrice: workPrice,
             travelFee: travelFee,
             total: totalClient,
@@ -1480,11 +1581,11 @@ function runSnegoschetchikApp() {
           var crewWord = getCrewWord(state.crewSize);
 
           if (state.replyMode === 'range') {
-            var minBound = Math.max(state.settings.minPrice + res.travelFee, res.total - 500);
+            var minBound = Math.max(res.minWorkPrice + res.travelFee, res.total - 500);
             var maxBound = res.total + 500;
-            return 'Здравствуйте! По вашим параметрам (примерно ' + state.area + ' м², снег ~' + state.height + ' см) ориентировочно выйдет ' + fmt(minBound) + ' – ' + fmt(maxBound) + ' ₽ под ключ. Приедем ' + crewWord + ' со всем инструментом, управимся примерно за ' + timeStr + '. Точную сумму зафиксируем на месте за минуту, как увидим снег. На какое время вам удобно?';
+            return 'Здравствуйте! По вашим параметрам (примерно ' + state.area + NBSP + 'м², снег ~' + state.height + NBSP + 'см) ориентировочно выйдет ' + fmt(minBound) + ' – ' + fmt(maxBound) + NBSP + '₽ под ключ. Приедем ' + crewWord + ' со всем инструментом, управимся примерно за ' + timeStr + '. Точную сумму зафиксируем на месте за минуту, как увидим снег. На какое время вам удобно?';
           }
-          return 'Здравствуйте! По вашим параметрам (примерно ' + state.area + ' м², снег ~' + state.height + ' см) стоимость под ключ — ровно ' + fmt(res.total) + ' ₽, цену на месте не поднимаем. Приедем ' + crewWord + ' со своим инструментом, закроем всё примерно за ' + timeStr + '. На какое время вас записать?';
+          return 'Здравствуйте! По вашим параметрам (примерно ' + state.area + NBSP + 'м², снег ~' + state.height + NBSP + 'см) стоимость под ключ — ровно ' + fmt(res.total) + NBSP + '₽, цену на месте не поднимаем. Приедем ' + crewWord + ' со своим инструментом, закроем всё примерно за ' + timeStr + '. На какое время вас записать?';
         }
 
         function syncGroupActive(groupId, dataAttr, currentVal) {
@@ -1512,15 +1613,15 @@ function runSnegoschetchikApp() {
         function updateCalcUI() {
           var res = calculate();
 
-          document.getElementById('totalPriceDisplay').textContent = fmt(res.total) + ' ₽';
+          document.getElementById('totalPriceDisplay').textContent = fmt(res.total) + NBSP + '₽';
           document.getElementById('minBadge').classList.toggle('visible', res.isMin);
           document.getElementById('perPersonLabel').textContent = 'Каждому (×' + state.crewSize + ')';
-          document.getElementById('perPersonDisplay').textContent = fmt(res.perPerson) + ' ₽';
+          document.getElementById('perPersonDisplay').textContent = fmt(res.perPerson) + NBSP + '₽';
 
           var driverNote = document.getElementById('driverFeeNote');
           if (driverNote) {
             if (res.travelFee > 0) {
-              driverNote.textContent = '+' + fmt(res.travelFee) + ' ₽ водителю';
+              driverNote.textContent = '+' + fmt(res.travelFee) + NBSP + '₽ водителю';
               driverNote.classList.add('visible');
             } else {
               driverNote.textContent = '';
@@ -1528,11 +1629,11 @@ function runSnegoschetchikApp() {
             }
           }
 
-          document.getElementById('volumeDisplay').textContent = res.V.toFixed(1) + ' м³';
+          document.getElementById('volumeDisplay').textContent = res.V.toFixed(1) + NBSP + 'м³';
           document.getElementById('timeDisplay').textContent = '~' + formatDuration(res.timeHours);
 
-          document.getElementById('areaBadge').textContent = state.area + ' м²';
-          document.getElementById('heightBadge').textContent = state.height + ' см';
+          document.getElementById('areaBadge').textContent = state.area + NBSP + 'м²';
+          document.getElementById('heightBadge').textContent = state.height + NBSP + 'см';
           document.getElementById('replyPreview').textContent = buildReplyText(res);
 
           // Подсветка пресетов высоты
@@ -1558,21 +1659,56 @@ function runSnegoschetchikApp() {
           return Number(order.travelFee) || 0;
         }
 
+        // Состояние двухшагового удаления заказа
+        var pendingDeleteId = null;
+        var pendingDeleteTimer = null;
+
+        function clearPendingDelete() {
+          if (pendingDeleteTimer) {
+            clearTimeout(pendingDeleteTimer);
+            pendingDeleteTimer = null;
+          }
+          if (pendingDeleteId !== null) {
+            var prevBtn = document.querySelector('.del-btn[data-id="' + pendingDeleteId + '"]');
+            if (prevBtn) {
+              prevBtn.classList.remove('confirm-del');
+              prevBtn.textContent = 'Удалить';
+            }
+            pendingDeleteId = null;
+          }
+        }
+
         function renderOrders() {
+          clearPendingDelete();
+
           var list = document.getElementById('ordersList');
           var totalDone = 0;
+          var totalWorkDone = 0;
+          var totalFuelDone = 0;
           var totalPerPersonSum = 0;
 
           for (var i = 0; i < state.orders.length; i++) {
             var ord = state.orders[i];
             if (ord.done) {
+              var wPrice = getOrderWorkPrice(ord);
+              var fPrice = getOrderTravelFee(ord);
               totalDone += ord.total;
-              totalPerPersonSum += Math.round(getOrderWorkPrice(ord) / ord.crewSize);
+              totalWorkDone += wPrice;
+              totalFuelDone += fPrice;
+              totalPerPersonSum += Math.round(wPrice / ord.crewSize);
             }
           }
 
-          document.getElementById('statTotalEarned').textContent = fmt(totalDone) + ' ₽';
-          document.getElementById('statPerPerson').textContent = fmt(totalPerPersonSum) + ' ₽';
+          document.getElementById('statTotalEarned').textContent = fmt(totalDone) + NBSP + '₽';
+          var workBreakdown = document.getElementById('statWorkBreakdown');
+          if (workBreakdown) {
+            workBreakdown.textContent = 'Работа: ' + fmt(totalWorkDone) + NBSP + '₽ + бензин: ' + fmt(totalFuelDone) + NBSP + '₽';
+          }
+          document.getElementById('statPerPerson').textContent = fmt(totalPerPersonSum) + NBSP + '₽';
+          var driverFuelEl = document.getElementById('statDriverFuel');
+          if (driverFuelEl) {
+            driverFuelEl.textContent = fmt(totalFuelDone) + NBSP + '₽';
+          }
 
           if (state.orders.length === 0) {
             list.innerHTML = '<div class="empty-state">Пока пусто. Нажмите «+ Записать в заказы» на вкладке «Расчёт», чтобы сохранить объект.</div>';
@@ -1585,16 +1721,16 @@ function runSnegoschetchikApp() {
             var oWork = getOrderWorkPrice(o);
             var oFuel = getOrderTravelFee(o);
             var oPerPerson = Math.round(oWork / o.crewSize);
-            var fuelPart = oFuel > 0 ? ', +' + fmt(oFuel) + ' ₽ вод.' : '';
+            var fuelPart = oFuel > 0 ? ', +' + fmt(oFuel) + NBSP + '₽ вод.' : '';
 
             html +=
               '<div class="order-item ' + (o.done ? 'done' : '') + '">' +
                 '<div class="order-top">' +
                   '<div class="order-address">' + escapeHtml(o.address || 'Без адреса') + '</div>' +
-                  '<div class="order-price">' + fmt(o.total) + ' ₽</div>' +
+                  '<div class="order-price">' + fmt(o.total) + NBSP + '₽</div>' +
                 '</div>' +
                 '<div class="order-meta">' +
-                  escapeHtml(o.date) + ' • ' + o.area + ' м², ' + o.height + ' см • ' + o.crewSize + ' чел (по ' + fmt(oPerPerson) + ' ₽' + fuelPart + ')' +
+                  escapeHtml(o.date) + ' • ' + o.area + NBSP + 'м², ' + o.height + NBSP + 'см • ' + o.crewSize + ' чел (по ' + fmt(oPerPerson) + NBSP + '₽' + fuelPart + ')' +
                 '</div>' +
                 '<div class="order-actions">' +
                   '<button type="button" class="status-btn ' + (o.done ? 'is-done' : '') + '" data-action="toggle" data-id="' + escapeHtml(o.id) + '">' +
@@ -1614,6 +1750,7 @@ function runSnegoschetchikApp() {
         var navItems = document.querySelectorAll('.nav-item');
         for (var n = 0; n < navItems.length; n++) {
           navItems[n].addEventListener('click', function () {
+            clearPendingDelete();
             var targetId = this.getAttribute('data-tab');
             var allNav = document.querySelectorAll('.nav-item');
             var allPanes = document.querySelectorAll('.tab-pane');
@@ -1659,7 +1796,11 @@ function runSnegoschetchikApp() {
         areaInput.addEventListener('input', function () {
           var val = Number(this.value);
           if (!isNaN(val) && val > 0) {
-            state.area = Math.min(2000, val);
+            if (val > 2000) {
+              val = 2000;
+              this.value = 2000;
+            }
+            state.area = Math.max(5, val);
             areaSlider.value = Math.min(300, Math.max(20, state.area));
             updateCalcUI();
           }
@@ -1779,6 +1920,7 @@ function runSnegoschetchikApp() {
           var action = btn.getAttribute('data-action');
 
           if (action === 'toggle') {
+            clearPendingDelete();
             for (var i = 0; i < state.orders.length; i++) {
               if (state.orders[i].id === id) {
                 state.orders[i].done = !state.orders[i].done;
@@ -1788,55 +1930,89 @@ function runSnegoschetchikApp() {
             saveOrders();
             renderOrders();
           } else if (action === 'share') {
+            clearPendingDelete();
             for (var s = 0; s < state.orders.length; s++) {
               if (state.orders[s].id === id) {
                 var item = state.orders[s];
                 var itemWork = getOrderWorkPrice(item);
                 var itemFuel = getOrderTravelFee(item);
                 var itemPerPerson = Math.round(itemWork / item.crewSize);
-                var fuelText = itemFuel > 0 ? ', +' + fmt(itemFuel) + ' ₽ водителю' : '';
-                var msg = 'Заказ: ' + item.address + '\nПараметры: ' + item.area + ' м², снег ~' + item.height + ' см\nСумма: ' + fmt(item.total) + ' ₽ (' + item.crewSize + ' чел — по ' + fmt(itemPerPerson) + ' ₽ на брата' + fuelText + ')';
+                var fuelText = itemFuel > 0 ? ', +' + fmt(itemFuel) + NBSP + '₽ водителю' : '';
+                var msg = 'Заказ: ' + item.address + '\nПараметры: ' + item.area + NBSP + 'м², снег ~' + item.height + NBSP + 'см\nСумма: ' + fmt(item.total) + NBSP + '₽ (' + item.crewSize + ' чел — по ' + fmt(itemPerPerson) + NBSP + '₽ на брата' + fuelText + ')';
                 copyText(msg, 'Сводка заказа скопирована!');
                 break;
               }
             }
           } else if (action === 'delete') {
-            state.orders = state.orders.filter(function (o) { return o.id !== id; });
-            saveOrders();
-            renderOrders();
-            showToast('Заказ удалён');
+            if (pendingDeleteId === id) {
+              clearPendingDelete();
+              state.orders = state.orders.filter(function (o) { return o.id !== id; });
+              saveOrders();
+              renderOrders();
+              showToast('Заказ удалён');
+            } else {
+              clearPendingDelete();
+              pendingDeleteId = id;
+              btn.classList.add('confirm-del');
+              btn.textContent = 'Точно?';
+              pendingDeleteTimer = setTimeout(function () {
+                clearPendingDelete();
+              }, 3000);
+            }
           }
         });
 
         // Настройки тарифов
         var settingBaseRate = document.getElementById('settingBaseRate');
-        var settingMinPrice = document.getElementById('settingMinPrice');
+        var settingMinPerPerson = document.getElementById('settingMinPerPerson');
 
         function syncSettingsInputs() {
           settingBaseRate.value = state.settings.baseRate;
-          settingMinPrice.value = state.settings.minPrice;
+          settingMinPerPerson.value = state.settings.minPerPerson;
         }
 
         settingBaseRate.addEventListener('input', function () {
           var v = Number(this.value);
-          if (!isNaN(v) && v >= 50) {
-            state.settings.baseRate = v;
+          if (!isNaN(v) && v >= 50 && v <= 1000) {
+            state.settings.baseRate = Math.round(v);
             saveSettings();
             updateCalcUI();
           }
         });
 
-        settingMinPrice.addEventListener('input', function () {
-          var v = Number(this.value);
-          if (!isNaN(v) && v >= 500) {
-            state.settings.minPrice = v;
+        settingBaseRate.addEventListener('blur', function () {
+          var raw = this.value.trim();
+          var v = Number(raw);
+          if (raw !== '' && !isNaN(v)) {
+            state.settings.baseRate = Math.max(50, Math.min(1000, Math.round(v)));
             saveSettings();
             updateCalcUI();
           }
+          this.value = state.settings.baseRate;
+        });
+
+        settingMinPerPerson.addEventListener('input', function () {
+          var v = Number(this.value);
+          if (!isNaN(v) && v >= 500 && v <= 5000) {
+            state.settings.minPerPerson = Math.round(v);
+            saveSettings();
+            updateCalcUI();
+          }
+        });
+
+        settingMinPerPerson.addEventListener('blur', function () {
+          var raw = this.value.trim();
+          var v = Number(raw);
+          if (raw !== '' && !isNaN(v)) {
+            state.settings.minPerPerson = Math.max(500, Math.min(5000, Math.round(v)));
+            saveSettings();
+            updateCalcUI();
+          }
+          this.value = state.settings.minPerPerson;
         });
 
         document.getElementById('resetSettingsBtn').addEventListener('click', function () {
-          state.settings = { baseRate: DEFAULT_SETTINGS.baseRate, minPrice: DEFAULT_SETTINGS.minPrice };
+          state.settings = { baseRate: DEFAULT_SETTINGS.baseRate, minPerPerson: DEFAULT_SETTINGS.minPerPerson };
           saveSettings();
           syncSettingsInputs();
           updateCalcUI();
@@ -1854,9 +2030,12 @@ function runSnegoschetchikApp() {
             var oldScripts = docClone.querySelectorAll('script');
             for (var s = 0; s < oldScripts.length; s++) oldScripts[s].parentNode.removeChild(oldScripts[s]);
 
-            // Очищаем динамические временные состояния перед экспортом
+            // Сбрасываем динамические и временные состояния к чистым дефолтам перед экспортом
             var toastClone = docClone.querySelector('#toast');
-            if (toastClone) toastClone.classList.remove('show');
+            if (toastClone) {
+              toastClone.classList.remove('show');
+              toastClone.textContent = 'Скопировано!';
+            }
             var modalClone = docClone.querySelector('#orderModal');
             if (modalClone) modalClone.classList.remove('open');
             var ordersClone = docClone.querySelector('#ordersList');
@@ -1865,6 +2044,70 @@ function runSnegoschetchikApp() {
             if (appleClone) appleClone.setAttribute('href', '');
             var manifestClone = docClone.querySelector('#manifestLink');
             if (manifestClone) manifestClone.setAttribute('href', '');
+
+            var offlineDotClone = docClone.querySelector('#offlineDot');
+            if (offlineDotClone) offlineDotClone.classList.remove('ready');
+            var offlineLabelClone = docClone.querySelector('#offlineLabel');
+            if (offlineLabelClone) offlineLabelClone.textContent = 'Предпросмотр (нужен GitHub)';
+            var pwaBoxClone = docClone.querySelector('#pwaStatusBox');
+            if (pwaBoxClone) {
+              pwaBoxClone.classList.remove('ok');
+              pwaBoxClone.textContent = 'Чтобы заработал офлайн-кэш и иконка без сброса — залейте index.html и sw.js на GitHub Pages.';
+            }
+
+            // Дефолтные значения карточки итогов и контролов (100 м², 25 см, ×1.0, ×1.0, 0 ₽, 3 чел)
+            var setText = function (sel, txt) {
+              var el = docClone.querySelector(sel);
+              if (el) el.textContent = txt;
+            };
+            setText('#totalPriceDisplay', '4' + NBSP + '000' + NBSP + '₽');
+            var minBadgeClone = docClone.querySelector('#minBadge');
+            if (minBadgeClone) minBadgeClone.classList.remove('visible');
+            setText('#perPersonLabel', 'Каждому (×3)');
+            setText('#perPersonDisplay', '1' + NBSP + '333' + NBSP + '₽');
+            var driverClone = docClone.querySelector('#driverFeeNote');
+            if (driverClone) {
+              driverClone.textContent = '';
+              driverClone.classList.remove('visible');
+            }
+            setText('#volumeDisplay', '25.0' + NBSP + 'м³');
+            setText('#timeDisplay', '~1.5' + NBSP + 'ч');
+            setText('#areaBadge', '100' + NBSP + 'м²');
+            setText('#heightBadge', '25' + NBSP + 'см');
+            setText('#replyPreview', 'Здравствуйте! По вашим параметрам (примерно 100' + NBSP + 'м², снег ~25' + NBSP + 'см) ориентировочно выйдет 3' + NBSP + '500 – 4' + NBSP + '500' + NBSP + '₽ под ключ. Приедем втроём со всем инструментом, управимся примерно за 1.5' + NBSP + 'ч. Точную сумму зафиксируем на месте за минуту, как увидим снег. На какое время вам удобно?');
+            setText('#statTotalEarned', '0' + NBSP + '₽');
+            setText('#statWorkBreakdown', 'Работа: 0' + NBSP + '₽ + бензин: 0' + NBSP + '₽');
+            setText('#statPerPerson', '0' + NBSP + '₽');
+            setText('#statDriverFuel', '0' + NBSP + '₽');
+            setText('#tpl-2', 'Понимаю вас, но мы выезжаем бригадой из 3 человек со своим инструментом и закрываем участок быстро и аккуратно, без царапин по плитке и машинам. Дешевле этой суммы втроём просто нет смысла ехать — время и дорога не окупятся. Если надумаете — пишите, будем рады помочь!');
+
+            var areaSliderClone = docClone.querySelector('#areaSlider');
+            if (areaSliderClone) areaSliderClone.setAttribute('value', '100');
+            var areaInputClone = docClone.querySelector('#areaInput');
+            if (areaInputClone) areaInputClone.setAttribute('value', '100');
+            var heightSliderClone = docClone.querySelector('#heightSlider');
+            if (heightSliderClone) heightSliderClone.setAttribute('value', '25');
+            var heightPresetClones = docClone.querySelectorAll('.height-preset');
+            for (var hp = 0; hp < heightPresetClones.length; hp++) heightPresetClones[hp].classList.remove('active');
+
+            var resetCloneGroup = function (groupId, attr, defVal) {
+              var g = docClone.querySelector('#' + groupId);
+              if (!g) return;
+              var bs = g.querySelectorAll('button');
+              for (var bi = 0; bi < bs.length; bi++) {
+                bs[bi].classList.toggle('active', bs[bi].getAttribute('data-' + attr) === defVal);
+              }
+            };
+            resetCloneGroup('snowGroup', 'k', '1.0');
+            resetCloneGroup('carryGroup', 'k', '1.0');
+            resetCloneGroup('fuelGroup', 'fuel', '0');
+            resetCloneGroup('crewGroup', 'crew', '3');
+            resetCloneGroup('replyModeGroup', 'mode', 'range');
+
+            var baseRateClone = docClone.querySelector('#settingBaseRate');
+            if (baseRateClone) baseRateClone.removeAttribute('value');
+            var minPerPersonClone = docClone.querySelector('#settingMinPerPerson');
+            if (minPerPersonClone) minPerPersonClone.removeAttribute('value');
 
             var panesClone = docClone.querySelectorAll('.tab-pane');
             for (var p = 0; p < panesClone.length; p++) {
@@ -1887,7 +2130,7 @@ function runSnegoschetchikApp() {
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
             showToast('Файл index.html сохранён!');
           } catch (e) {
             showToast('Скопируйте код из редактора');
