@@ -240,6 +240,20 @@
       color: var(--ice);
     }
 
+    .driver-fee-note {
+      display: none;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-top: 2px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .driver-fee-note.visible {
+      display: block;
+    }
+
     .summary-metrics {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -426,6 +440,10 @@
       background: rgba(239, 68, 68, 0.12);
       border-color: rgba(239, 68, 68, 0.35);
       color: #fca5a5;
+    }
+
+    #fuelGroup .chip-btn {
+      white-space: nowrap;
     }
 
     /* ==================== КНОПКИ ДЕЙСТВИЙ И ОТВЕТ АВИТО ==================== */
@@ -803,7 +821,7 @@
 <body>
 
   <!-- Всплывающее уведомление -->
-  <div id="toast" class="toast" role="status" aria-live="polite">Скопировано!</div>
+  <div id="toast" class="toast" role="status" aria-live="polite">Тарифы сброшены</div>
 
   <!-- Модальное окно добавления адреса при записи заказа -->
   <div id="orderModal" class="modal-backdrop">
@@ -855,23 +873,24 @@
           <div>
             <div class="summary-label">Итого клиенту</div>
             <div class="total-price-row">
-              <div id="totalPriceDisplay" class="total-price">4 000 ₽</div>
+              <div id="totalPriceDisplay" class="total-price">5 000 ₽</div>
               <span id="minBadge" class="badge-min">Минималка</span>
             </div>
           </div>
           <div class="per-person-box">
             <div class="summary-label" id="perPersonLabel">Каждому (×3)</div>
-            <div id="perPersonDisplay" class="per-person-val">1 333 ₽</div>
+            <div id="perPersonDisplay" class="per-person-val">1 500 ₽</div>
+            <div id="driverFeeNote" class="driver-fee-note visible">+500 ₽ водителю</div>
           </div>
         </div>
         <div class="summary-metrics">
           <div class="metric-pill">
             <span>Объём:</span>
-            <strong id="volumeDisplay">25.0 м³</strong>
+            <strong id="volumeDisplay">30.0 м³</strong>
           </div>
           <div class="metric-pill">
             <span>Время:</span>
-            <strong id="timeDisplay">~1.5 ч</strong>
+            <strong id="timeDisplay">~2 ч</strong>
           </div>
         </div>
       </div>
@@ -897,12 +916,12 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title">Высота снега (см)</span>
-          <span class="card-value-badge" id="heightBadge">25 см</span>
+          <span class="card-value-badge" id="heightBadge">30 см</span>
         </div>
         <input type="range" id="heightSlider" min="10" max="70" step="5" value="25">
         <div class="btn-grid-3" style="margin-top: 8px;">
           <button type="button" class="chip-btn height-preset" data-val="15">Щиколотка<small>15 см</small></button>
-          <button type="button" class="chip-btn height-preset" data-val="30">Голень<small>30 см</small></button>
+          <button type="button" class="chip-btn height-preset active" data-val="30">Голень<small>30 см</small></button>
           <button type="button" class="chip-btn height-preset" data-val="45">Колено<small>45 см</small></button>
         </div>
       </div>
@@ -914,8 +933,8 @@
         </div>
         <div class="btn-grid-3" id="snowGroup">
           <button type="button" class="chip-btn active" data-k="1.0">Пухляк<small>×1.0</small></button>
-          <button type="button" class="chip-btn" data-k="1.4">Мокрый<small>×1.4</small></button>
-          <button type="button" class="chip-btn" data-k="1.7">Наст / лёд<small>×1.7</small></button>
+          <button type="button" class="chip-btn" data-k="1.8">Мокрый<small>×1.8</small></button>
+          <button type="button" class="chip-btn" data-k="2.5">Наст / лёд<small>×2.5</small></button>
         </div>
       </div>
 
@@ -926,8 +945,8 @@
         </div>
         <div class="btn-grid-3" id="carryGroup">
           <button type="button" class="chip-btn active" data-k="1.0">Рядом<small>×1.0</small></button>
-          <button type="button" class="chip-btn" data-k="1.35">Носить 10–15м<small>×1.35</small></button>
-          <button type="button" class="chip-btn" data-k="1.6">Крыша / груз<small>×1.6</small></button>
+          <button type="button" class="chip-btn" data-k="1.7">Носить 10–15м<small>×1.7</small></button>
+          <button type="button" class="chip-btn" data-k="2.0">В кузов / технику<small>×2.0</small></button>
         </div>
       </div>
 
@@ -936,10 +955,12 @@
         <div class="card-header">
           <span class="card-title">Выезд за ЕКАД / бензин</span>
         </div>
-        <div class="btn-grid-4" id="fuelGroup" style="margin-bottom: 14px;">
-          <button type="button" class="chip-btn active" data-fuel="0">0 ₽</button>
-          <button type="button" class="chip-btn" data-fuel="500">+500 ₽</button>
+        <div class="btn-grid-3" id="fuelGroup" style="margin-bottom: 14px;">
+          <button type="button" class="chip-btn" data-fuel="0">0 ₽</button>
+          <button type="button" class="chip-btn active" data-fuel="500">+500 ₽</button>
+          <button type="button" class="chip-btn" data-fuel="700">+700 ₽</button>
           <button type="button" class="chip-btn" data-fuel="1000">+1000 ₽</button>
+          <button type="button" class="chip-btn" data-fuel="1200">+1200 ₽</button>
           <button type="button" class="chip-btn" data-fuel="1500">+1500 ₽</button>
         </div>
 
@@ -963,7 +984,7 @@
           <button type="button" class="chip-btn" data-mode="fix">Точный фикс</button>
         </div>
 
-        <div id="replyPreview" class="reply-box">Здравствуйте! По вашим параметрам (примерно 100 м², снег ~25 см) ориентировочно выйдет 3 500 – 4 500 ₽ под ключ. Приедем втроём со всем инструментом, управимся примерно за 1.5 ч. Точную сумму зафиксируем на месте за минуту, как увидим снег. На какое время вам удобно?</div>
+        <div id="replyPreview" class="reply-box">Здравствуйте! По вашим параметрам (примерно 100 м², снег ~30 см) ориентировочно выйдет 4 500 – 5 500 ₽ под ключ. Приедем втроём со всем инструментом, управимся примерно за 2 ч. Точную сумму зафиксируем на месте за минуту, как увидим снег. На какое время вам удобно?</div>
 
         <button type="button" class="primary-btn" id="copyReplyBtn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -1040,11 +1061,11 @@
           <input type="number" id="settingBaseRate" class="setting-input" inputmode="numeric" min="50" max="1000" step="10">
         </div>
         <div class="setting-row">
-          <label for="settingMinPrice">Минимальный выезд (₽)</label>
-          <input type="number" id="settingMinPrice" class="setting-input" inputmode="numeric" min="1000" max="20000" step="500">
+          <label for="settingMinPrice">Минималка за работу (₽)</label>
+          <input type="number" id="settingMinPrice" class="setting-input" inputmode="numeric" min="500" max="20000" step="100">
         </div>
         <button type="button" class="chip-btn reset-btn" style="width: 100%; margin-top: 6px;" id="resetSettingsBtn">
-          Сбросить тарифы (150 ₽/м³, мин. 3 500 ₽)
+          Сбросить тарифы (150 ₽/м³, мин. 2 000 ₽)
         </button>
       </div>
 
@@ -1100,13 +1121,19 @@
 
   
 
+
 <script>
 function runSnegoschetchikApp() {
       'use strict';
 
+      // ==================== БАЗОВЫЕ НАСТРОЙКИ РАСЧЁТА ====================
+      const BASE_RATE = 150;            // руб за 1 м³ пухляка с откидыванием рядом
+      const MIN_WORK_PRICE = 2000;      // минимальная стоимость самой работы (без учёта бензина)
+      const BASE_SPEED_PER_PERSON = 5;  // м³/час на одного человека (пухляк, кидать рядом)
+
       // Код Service Worker (sw.js) — кэширует страницу для 100% работы без интернета
       var SW_SOURCE_CODE = [
-        "const CACHE_NAME = 'snegoschetchik-pwa-v1';",
+        "const CACHE_NAME = 'snegoschetchik-pwa-v2';",
         "const ASSETS = ['./', './index.html'];",
         "",
         "self.addEventListener('install', (event) => {",
@@ -1264,7 +1291,7 @@ function runSnegoschetchikApp() {
         var STORAGE_SETTINGS = 'snegoschetchik_settings_v2';
         var STORAGE_ORDERS = 'snegoschetchik_orders_v2';
         var STORAGE_DRAFT = 'snegoschetchik_draft_v2';
-        var DEFAULT_SETTINGS = { baseRate: 150, minPrice: 3500 };
+        var DEFAULT_SETTINGS = { baseRate: BASE_RATE, minPrice: MIN_WORK_PRICE };
 
         // Безопасные обёртки для localStorage
         function readJSON(key, fallback) {
@@ -1281,6 +1308,29 @@ function runSnegoschetchikApp() {
           } catch (e) {}
         }
 
+        // Мягкая миграция старых коэффициентов черновика (чтобы не слетала подсветка кнопок)
+        function normalizeKSnow(val) {
+          var n = Number(val);
+          if (n === 1.0 || n === 1.8 || n === 2.5) return n;
+          if (n === 1.4) return 1.8; // старый «Мокрый»
+          if (n === 1.7) return 2.5; // старый «Наст / лёд»
+          return 1.0;
+        }
+
+        function normalizeKCarry(val) {
+          var n = Number(val);
+          if (n === 1.0 || n === 1.7 || n === 2.0) return n;
+          if (n === 1.35) return 1.7; // старый «Носить 10–15м»
+          if (n === 1.6) return 2.0;  // старый «Крыша / груз»
+          return 1.0;
+        }
+
+        function normalizeFuel(val) {
+          var allowed = [0, 500, 700, 1000, 1200, 1500];
+          var n = Number(val);
+          return allowed.indexOf(n) !== -1 ? n : 0;
+        }
+
         var savedSettings = readJSON(STORAGE_SETTINGS, null);
         var savedDraft = readJSON(STORAGE_DRAFT, null);
         var savedOrders = readJSON(STORAGE_ORDERS, []);
@@ -1290,9 +1340,9 @@ function runSnegoschetchikApp() {
         var state = {
           area: (savedDraft && Number(savedDraft.area)) || 100,
           height: (savedDraft && Number(savedDraft.height)) || 25,
-          kSnow: (savedDraft && Number(savedDraft.kSnow)) || 1.0,
-          kCarry: (savedDraft && Number(savedDraft.kCarry)) || 1.0,
-          fuelExtra: (savedDraft && Number(savedDraft.fuelExtra)) || 0,
+          kSnow: normalizeKSnow(savedDraft && savedDraft.kSnow),
+          kCarry: normalizeKCarry(savedDraft && savedDraft.kCarry),
+          fuelExtra: normalizeFuel(savedDraft && savedDraft.fuelExtra),
           crewSize: (savedDraft && Number(savedDraft.crewSize)) || 3,
           replyMode: (savedDraft && savedDraft.replyMode === 'fix') ? 'fix' : 'range',
           settings: {
@@ -1324,6 +1374,11 @@ function runSnegoschetchikApp() {
 
         function fmt(num) {
           return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        function formatDuration(hours) {
+          if (hours === 0.5) return '30 мин';
+          return hours + ' ч';
         }
 
         function escapeHtml(str) {
@@ -1383,26 +1438,35 @@ function runSnegoschetchikApp() {
           }
         }
 
-        // Расчёт стоимости и времени
+        // Расчёт стоимости, долей и времени
         function calculate() {
-          var S = Math.max(1, Number(state.area) || 0);
-          var h = Math.max(1, Number(state.height) || 0);
-          var V = S * (h / 100);
-          var rawPrice = V * state.settings.baseRate * state.kSnow * state.kCarry;
-          var roundedRaw = Math.ceil(rawPrice / 500) * 500;
-          var isMin = roundedRaw <= state.settings.minPrice;
-          var baseTotal = Math.max(state.settings.minPrice, roundedRaw);
-          var total = baseTotal + state.fuelExtra;
-          var perPerson = Math.round(total / state.crewSize);
+          var area = Math.max(1, Number(state.area) || 0);
+          var heightCm = Math.max(1, Number(state.height) || 0);
+          var peopleCount = Math.max(1, Number(state.crewSize) || 1);
+          var kDensity = Number(state.kSnow) || 1.0;
+          var kThrow = Number(state.kCarry) || 1.0;
+          var travelFee = Number(state.fuelExtra) || 0;
+          var baseRate = Number(state.settings.baseRate) || BASE_RATE;
+          var minWorkPrice = Number(state.settings.minPrice) || MIN_WORK_PRICE;
 
-          var rawTime = (V * state.kSnow * state.kCarry) / (5 * state.crewSize);
-          var timeHours = Math.max(0.5, Math.round(rawTime * 2) / 2);
+          var volume = area * (heightCm / 100);
+          var rawWorkPrice = volume * baseRate * kDensity * kThrow;
+          var roundedWorkPrice = Math.round(rawWorkPrice / 100) * 100;
+          var isMin = roundedWorkPrice <= minWorkPrice;
+          var workPrice = Math.max(roundedWorkPrice, minWorkPrice);
+          var totalClient = workPrice + travelFee;
+          var perPerson = Math.round(workPrice / peopleCount);
+
+          var rawHours = (volume / (peopleCount * BASE_SPEED_PER_PERSON)) * kDensity * kThrow;
+          var estimatedHours = Math.max(0.5, Math.round(rawHours * 2) / 2);
 
           return {
-            V: V,
-            total: total,
+            V: volume,
+            workPrice: workPrice,
+            travelFee: travelFee,
+            total: totalClient,
             perPerson: perPerson,
-            timeHours: timeHours,
+            timeHours: estimatedHours,
             isMin: isMin
           };
         }
@@ -1412,11 +1476,11 @@ function runSnegoschetchikApp() {
         }
 
         function buildReplyText(res) {
-          var timeStr = res.timeHours + ' ч';
+          var timeStr = formatDuration(res.timeHours);
           var crewWord = getCrewWord(state.crewSize);
 
           if (state.replyMode === 'range') {
-            var minBound = Math.max(state.settings.minPrice + state.fuelExtra, res.total - 500);
+            var minBound = Math.max(state.settings.minPrice + res.travelFee, res.total - 500);
             var maxBound = res.total + 500;
             return 'Здравствуйте! По вашим параметрам (примерно ' + state.area + ' м², снег ~' + state.height + ' см) ориентировочно выйдет ' + fmt(minBound) + ' – ' + fmt(maxBound) + ' ₽ под ключ. Приедем ' + crewWord + ' со всем инструментом, управимся примерно за ' + timeStr + '. Точную сумму зафиксируем на месте за минуту, как увидим снег. На какое время вам удобно?';
           }
@@ -1452,8 +1516,20 @@ function runSnegoschetchikApp() {
           document.getElementById('minBadge').classList.toggle('visible', res.isMin);
           document.getElementById('perPersonLabel').textContent = 'Каждому (×' + state.crewSize + ')';
           document.getElementById('perPersonDisplay').textContent = fmt(res.perPerson) + ' ₽';
+
+          var driverNote = document.getElementById('driverFeeNote');
+          if (driverNote) {
+            if (res.travelFee > 0) {
+              driverNote.textContent = '+' + fmt(res.travelFee) + ' ₽ водителю';
+              driverNote.classList.add('visible');
+            } else {
+              driverNote.textContent = '';
+              driverNote.classList.remove('visible');
+            }
+          }
+
           document.getElementById('volumeDisplay').textContent = res.V.toFixed(1) + ' м³';
-          document.getElementById('timeDisplay').textContent = '~' + res.timeHours + ' ч';
+          document.getElementById('timeDisplay').textContent = '~' + formatDuration(res.timeHours);
 
           document.getElementById('areaBadge').textContent = state.area + ' м²';
           document.getElementById('heightBadge').textContent = state.height + ' см';
@@ -1474,6 +1550,14 @@ function runSnegoschetchikApp() {
           saveDraft();
         }
 
+        function getOrderWorkPrice(order) {
+          return (typeof order.workPrice === 'number' && !isNaN(order.workPrice)) ? order.workPrice : order.total;
+        }
+
+        function getOrderTravelFee(order) {
+          return Number(order.travelFee) || 0;
+        }
+
         function renderOrders() {
           var list = document.getElementById('ordersList');
           var totalDone = 0;
@@ -1483,7 +1567,7 @@ function runSnegoschetchikApp() {
             var ord = state.orders[i];
             if (ord.done) {
               totalDone += ord.total;
-              totalPerPersonSum += Math.round(ord.total / ord.crewSize);
+              totalPerPersonSum += Math.round(getOrderWorkPrice(ord) / ord.crewSize);
             }
           }
 
@@ -1498,6 +1582,11 @@ function runSnegoschetchikApp() {
           var html = '';
           for (var j = 0; j < state.orders.length; j++) {
             var o = state.orders[j];
+            var oWork = getOrderWorkPrice(o);
+            var oFuel = getOrderTravelFee(o);
+            var oPerPerson = Math.round(oWork / o.crewSize);
+            var fuelPart = oFuel > 0 ? ', +' + fmt(oFuel) + ' ₽ вод.' : '';
+
             html +=
               '<div class="order-item ' + (o.done ? 'done' : '') + '">' +
                 '<div class="order-top">' +
@@ -1505,7 +1594,7 @@ function runSnegoschetchikApp() {
                   '<div class="order-price">' + fmt(o.total) + ' ₽</div>' +
                 '</div>' +
                 '<div class="order-meta">' +
-                  escapeHtml(o.date) + ' • ' + o.area + ' м², ' + o.height + ' см • ' + o.crewSize + ' чел (по ' + fmt(Math.round(o.total / o.crewSize)) + ' ₽)' +
+                  escapeHtml(o.date) + ' • ' + o.area + ' м², ' + o.height + ' см • ' + o.crewSize + ' чел (по ' + fmt(oPerPerson) + ' ₽' + fuelPart + ')' +
                 '</div>' +
                 '<div class="order-actions">' +
                   '<button type="button" class="status-btn ' + (o.done ? 'is-done' : '') + '" data-action="toggle" data-id="' + escapeHtml(o.id) + '">' +
@@ -1652,6 +1741,8 @@ function runSnegoschetchikApp() {
             height: state.height,
             crewSize: state.crewSize,
             total: res.total,
+            workPrice: res.workPrice,
+            travelFee: res.travelFee,
             done: false
           });
           saveOrders();
@@ -1700,7 +1791,11 @@ function runSnegoschetchikApp() {
             for (var s = 0; s < state.orders.length; s++) {
               if (state.orders[s].id === id) {
                 var item = state.orders[s];
-                var msg = 'Заказ: ' + item.address + '\nПараметры: ' + item.area + ' м², снег ~' + item.height + ' см\nСумма: ' + fmt(item.total) + ' ₽ (' + item.crewSize + ' чел — по ' + fmt(Math.round(item.total / item.crewSize)) + ' ₽ на брата)';
+                var itemWork = getOrderWorkPrice(item);
+                var itemFuel = getOrderTravelFee(item);
+                var itemPerPerson = Math.round(itemWork / item.crewSize);
+                var fuelText = itemFuel > 0 ? ', +' + fmt(itemFuel) + ' ₽ водителю' : '';
+                var msg = 'Заказ: ' + item.address + '\nПараметры: ' + item.area + ' м², снег ~' + item.height + ' см\nСумма: ' + fmt(item.total) + ' ₽ (' + item.crewSize + ' чел — по ' + fmt(itemPerPerson) + ' ₽ на брата' + fuelText + ')';
                 copyText(msg, 'Сводка заказа скопирована!');
                 break;
               }
