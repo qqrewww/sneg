@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>СнегоСчётчик — Калькулятор бригады</title>
+
+  <!-- Настройки полноэкранного приложения для iPhone (iOS PWA) и Android -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="СнегоСчётчик">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b1120">
+
+  <!-- Иконка вкладки (для iOS apple-touch-icon ниже динамически подставится PNG 180×180) -->
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M32 10v44M10 32h44M16.5 16.5l31 31M47.5 16.5l-31 31' stroke='%2338bdf8' stroke-width='4' stroke-linecap='round'/%3E%3Crect x='38' y='34' width='14' height='18' rx='3' fill='%23f59e0b' stroke='%230f172a' stroke-width='2'/%3E%3Cpath d='M45 14v20' stroke='%23e2e8f0' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link id="appleIconLink" rel="apple-touch-icon" sizes="180x180" href="">
+  <link id="manifestLink" rel="manifest" href="">
+
+  <style>
+    /* ==================== ПЕРЕМЕННЫЕ И БАЗОВЫЕ СТИЛИ ==================== */
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #131c31;
+      --bg-card-elevated: #1b2742;
+      --bg-input: #0f172a;
+      --border: #263554;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --ice: #38bdf8;
+      --ice-dark: #0284c7;
+      --ice-glow: rgba(56, 189, 248, 0.2);
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-height: 70px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      min-height: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    /* Учёт безопасных отступов iPhone (Dynamic Island / «чёлка» и нижняя полоса) */
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 24px);
+    }
+
+    .app-container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 10px 14px 20px;
+    }
+
+    /* ==================== ШАПКА ПРИЛОЖЕНИЯ ==================== */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 2px 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1e3a8a, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 1px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64748b;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .status-dot.ready {
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+    }
+
+    .header-action-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--ice);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s;
+    }
+
+    .header-action-btn:active {
+      transform: scale(0.96);
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    /* ==================== ВКЛАДКИ ==================== */
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.16s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== ЗАКРЕПЛЁННАЯ КАРТОЧКА ИТОГОВ ==================== */
+    .summary-sticky {
+      position: sticky;
+      top: calc(env(safe-area-inset-top) + 6px);
+      z-index: 40;
+      background: linear-gradient(145deg, #16223b 0%, #0f172a 100%);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+    }
+
+    .summary-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .summary-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .total-price-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .total-price {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .badge-min {
+      display: none;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge-min.visible {
+      display: inline-block;
+    }
+
+    .per-person-box {
+      text-align: right;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 6px 10px;
+      min-width: 106px;
+      flex-shrink: 0;
+    }
+
+    .per-person-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ice);
+    }
+
+    .summary-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .metric-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(11, 17, 32, 0.65);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    .metric-pill span {
+      color: var(--text-muted);
+    }
+
+    .metric-pill strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* ==================== КАРТОЧКИ И КОНТРОЛЫ ==================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-value-badge {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ice);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    input[type="number"], input[type="text"] {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
+    }
+
+    input[type="number"]:focus, input[type="text"]:focus {
+      border-color: var(--ice);
+    }
+
+    .area-input {
+      width: 92px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      outline: none;
+      margin: 10px 0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--ice);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.55);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--ice);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.55);
+      cursor: pointer;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .btn-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .chip-btn {
+      background: var(--bg-card-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s ease, background 0.15s, border-color 0.15s;
+      min-height: 46px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .chip-btn small {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-top: 2px;
+      pointer-events: none;
+    }
+
+    .chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    .chip-btn.active {
+      background: var(--ice-glow);
+      border-color: var(--ice);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px var(--ice);
+    }
+
+    .chip-btn.active small {
+      color: var(--ice);
+    }
+
+    .chip-btn.reset-btn {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    /* ==================== КНОПКИ ДЕЙСТВИЙ И ОТВЕТ АВИТО ==================== */
+    .reply-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      margin: 10px 0 12px;
+      line-height: 1.45;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #0b1120;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
+      transition: transform 0.12s ease;
+      touch-action: manipulation;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      margin-top: 8px;
+      touch-action: manipulation;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ==================== ШАБЛОНЫ ==================== */
+    .template-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .template-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ice);
+      margin-bottom: 8px;
+    }
+
+    .template-text {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* ==================== ЗАКАЗЫ, СТАТИСТИКА И НАСТРОЙКИ ==================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: linear-gradient(145deg, #16223b, #111a2e);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--success);
+    }
+
+    .order-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .order-item.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .order-address {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .order-price {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--ice);
+      white-space: nowrap;
+    }
+
+    .order-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .order-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .status-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-elevated);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .status-btn.is-done {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success);
+      color: #34d399;
+    }
+
+    .share-order-btn {
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--ice);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .del-btn {
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .setting-row label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .setting-input {
+      width: 110px;
+      text-align: right;
+    }
+
+    .pwa-status-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .pwa-status-box.ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+      color: #a7f3d0;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* ==================== НИЖНЯЯ НАВИГАЦИЯ ==================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 50;
+    }
+
+    .nav-item {
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: color 0.15s;
+    }
+
+    .nav-item svg, .nav-item span {
+      pointer-events: none;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .nav-item.active {
+      color: var(--ice);
+    }
+
+    /* ==================== УВЕДОМЛЕНИЯ И МОДАЛКА ==================== */
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: #10b981;
+      color: #06281e;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      z-index: 100;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 20, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .modal-input {
+      width: 100%;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Всплывающее уведомление -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Скопировано!</div>
+
+  <!-- Модальное окно добавления адреса при записи заказа -->
+  <div id="orderModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">Записать заказ</div>
+      <input type="text" id="orderAddressInput" class="modal-input" placeholder="Адрес или посёлок (например, КП Образцово)">
+      <div class="btn-grid-2">
+        <button type="button" class="chip-btn" id="cancelOrderBtn">Отмена</button>
+        <button type="button" class="primary-btn" style="min-height: 46px; padding: 10px;" id="confirmOrderBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Шапка -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">СнегоСчётчик</div>
+          <div class="brand-sub">
+            <span id="offlineDot" class="status-dot"></span>
+            <span id="offlineLabel">Предпросмотр (нужен GitHub)</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="header-action-btn" id="shareAppBtn" title="Поделиться ссылкой с бригадой">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="18" cy="5" r="3"></circle>
+          <circle cx="6" cy="12" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+        <span>Бригаде</span>
+      </button>
+    </header>
+
+    <!-- ==================== ВКЛАДКА 1: РАСЧЁТ ==================== -->
+    <section id="tab-calc" class="tab-pane active">
+      <!-- Закреплённый блок итогов -->
+      <div class="summary-sticky">
+        <div class="summary-top">
+          <div>
+            <div class="summary-label">Итого клиенту</div>
+            <div class="total-price-row">
+              <div id="totalPriceDisplay" class="total-price">4 000 ₽</div>
+              <span id="minBadge" class="badge-min">Минималка</span>
+            </div>
+          </div>
+          <div class="per-person-box">
+            <div class="summary-label" id="perPersonLabel">Каждому (×3)</div>
+            <div id="perPersonDisplay" class="per-person-val">1 333 ₽</div>
+          </div>
+        </div>
+        <div class="summary-metrics">
+          <div class="metric-pill">
+            <span>Объём:</span>
+            <strong id="volumeDisplay">25.0 м³</strong>
+          </div>
+          <div class="metric-pill">
+            <span>Время:</span>
+            <strong id="timeDisplay">~1.5 ч</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Площадь участка -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Площадь участка (м²)</span>
+          <span class="card-value-badge" id="areaBadge">100 м²</span>
+        </div>
+        <div class="input-row">
+          <input type="range" id="areaSlider" min="20" max="300" step="5" value="100">
+          <input type="number" id="areaInput" class="area-input" inputmode="numeric" min="5" max="2000" step="5" value="100">
+        </div>
+        <div class="btn-grid-3">
+          <button type="button" class="chip-btn" id="btnAddCar">+1 машина<small>+15 м²</small></button>
+          <button type="button" class="chip-btn" id="btnAddPath">+дорожка<small>+10 м²</small></button>
+          <button type="button" class="chip-btn reset-btn" id="btnResetArea">Сброс<small>до 20 м²</small></button>
+        </div>
+      </div>
+
+      <!-- Высота снега -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Высота снега (см)</span>
+          <span class="card-value-badge" id="heightBadge">25 см</span>
+        </div>
+        <input type="range" id="heightSlider" min="10" max="70" step="5" value="25">
+        <div class="btn-grid-3" style="margin-top: 8px;">
+          <button type="button" class="chip-btn height-preset" data-val="15">Щиколотка<small>15 см</small></button>
+          <button type="button" class="chip-btn height-preset" data-val="30">Голень<small>30 см</small></button>
+          <button type="button" class="chip-btn height-preset" data-val="45">Колено<small>45 см</small></button>
+        </div>
+      </div>
+
+      <!-- Плотность снега -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Плотность снега</span>
+        </div>
+        <div class="btn-grid-3" id="snowGroup">
+          <button type="button" class="chip-btn active" data-k="1.0">Пухляк<small>×1.0</small></button>
+          <button type="button" class="chip-btn" data-k="1.4">Мокрый<small>×1.4</small></button>
+          <button type="button" class="chip-btn" data-k="1.7">Наст / лёд<small>×1.7</small></button>
+        </div>
+      </div>
+
+      <!-- Куда кидать снег -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Куда кидать снег</span>
+        </div>
+        <div class="btn-grid-3" id="carryGroup">
+          <button type="button" class="chip-btn active" data-k="1.0">Рядом<small>×1.0</small></button>
+          <button type="button" class="chip-btn" data-k="1.35">Носить 10–15м<small>×1.35</small></button>
+          <button type="button" class="chip-btn" data-k="1.6">Крыша / груз<small>×1.6</small></button>
+        </div>
+      </div>
+
+      <!-- Выезд за ЕКАД и бригада -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Выезд за ЕКАД / бензин</span>
+        </div>
+        <div class="btn-grid-4" id="fuelGroup" style="margin-bottom: 14px;">
+          <button type="button" class="chip-btn active" data-fuel="0">0 ₽</button>
+          <button type="button" class="chip-btn" data-fuel="500">+500 ₽</button>
+          <button type="button" class="chip-btn" data-fuel="1000">+1000 ₽</button>
+          <button type="button" class="chip-btn" data-fuel="1500">+1500 ₽</button>
+        </div>
+
+        <div class="card-header">
+          <span class="card-title">Человек в бригаде</span>
+        </div>
+        <div class="btn-grid-3" id="crewGroup">
+          <button type="button" class="chip-btn" data-crew="2">2 чел</button>
+          <button type="button" class="chip-btn active" data-crew="3">3 чел</button>
+          <button type="button" class="chip-btn" data-crew="4">4 чел</button>
+        </div>
+      </div>
+
+      <!-- Готовый ответ в чат Авито -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Готовый ответ в чат Авито</span>
+        </div>
+        <div class="btn-grid-2" id="replyModeGroup">
+          <button type="button" class="chip-btn active" data-mode="range">Вилка (±500 ₽)</button>
+          <button type="button" class="chip-btn" data-mode="fix">Точный фикс</button>
+        </div>
+
+        <div id="replyPreview" class="reply-box">Здравствуйте! По вашим параметрам (примерно 100 м², снег ~25 см) ориентировочно выйдет 3 500 – 4 500 ₽ под ключ. Приедем втроём со всем инструментом, управимся примерно за 1.5 ч. Точную сумму зафиксируем на месте за минуту, как увидим снег. На какое время вам удобно?</div>
+
+        <button type="button" class="primary-btn" id="copyReplyBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Скопировать ответ
+        </button>
+        <button type="button" class="secondary-btn" id="saveOrderBtn">
+          + Записать в заказы
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 2: ШАБЛОНЫ ==================== -->
+    <section id="tab-templates" class="tab-pane">
+      <div class="template-card">
+        <div class="template-title">1. Запрос фото и деталей</div>
+        <div class="template-text" id="tpl-1">Добрый день! Скиньте, пожалуйста, пару фото участка прямо сюда в чат и подскажите:
+1) Где территориально находитесь (район / посёлок)?
+2) Снег свежий или уже слежался / есть корка льда?
+3) Есть куда откидывать рядом или нужно носить?
+
+За 5 минут прикинем объём и назовём точную цену за всю работу.</div>
+        <button type="button" class="primary-btn copy-tpl-btn" data-target="tpl-1">Копировать</button>
+      </div>
+
+      <div class="template-card">
+        <div class="template-title">2. Если торгуются / говорят «дорого»</div>
+        <div class="template-text" id="tpl-2">Понимаю вас, но мы выезжаем бригадой из 3 человек со своим инструментом и закрываем участок быстро и аккуратно, без царапин по плитке и машинам. Дешевле этой суммы втроём просто нет смысла ехать — время и дорога не окупятся. Если надумаете — пишите, будем рады помочь!</div>
+        <button type="button" class="primary-btn copy-tpl-btn" data-target="tpl-2">Копировать</button>
+      </div>
+
+      <div class="template-card">
+        <div class="template-title">3. Уточнение перед выездом</div>
+        <div class="template-text" id="tpl-3">Договорились! Чтобы не терять время на месте, напишите, пожалуйста, точный адрес (или точку на карте), как зайти на участок (домофон/ворота) и куда лучше складывать снег. Будем у вас в назначенное время.</div>
+        <button type="button" class="primary-btn copy-tpl-btn" data-target="tpl-3">Копировать</button>
+      </div>
+
+      <div class="template-card">
+        <div class="template-title">4. Регулярная чистка после снегопадов</div>
+        <div class="template-text" id="tpl-4">Спасибо за заказ! Если захотите не искать каждый раз людей после сильного снегопада — сохраните наш контакт. Можем приезжать к вам регулярно по звонку или сообщению в приоритете, постоянным клиентам цену не задираем.</div>
+        <button type="button" class="primary-btn copy-tpl-btn" data-target="tpl-4">Копировать</button>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 3: ЗАКАЗЫ И НАСТРОЙКИ ==================== -->
+    <section id="tab-orders" class="tab-pane">
+      <!-- Счётчик заработка -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Выполнено бригадой</div>
+          <div class="stat-val" id="statTotalEarned">0 ₽</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Заработано на одного</div>
+          <div class="stat-val" id="statPerPerson">0 ₽</div>
+        </div>
+      </div>
+
+      <!-- Список заказов -->
+      <div class="card-header" style="padding: 0 2px;">
+        <span class="card-title">Сохранённые расчёты и заказы</span>
+      </div>
+      <div id="ordersList"></div>
+
+      <!-- Настройки тарифов -->
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-header">
+          <span class="card-title">Настройки тарифов</span>
+        </div>
+        <div class="setting-row">
+          <label for="settingBaseRate">Базовая ставка (₽ за 1 м³)</label>
+          <input type="number" id="settingBaseRate" class="setting-input" inputmode="numeric" min="50" max="1000" step="10">
+        </div>
+        <div class="setting-row">
+          <label for="settingMinPrice">Минимальный выезд (₽)</label>
+          <input type="number" id="settingMinPrice" class="setting-input" inputmode="numeric" min="1000" max="20000" step="500">
+        </div>
+        <button type="button" class="chip-btn reset-btn" style="width: 100%; margin-top: 6px;" id="resetSettingsBtn">
+          Сбросить тарифы (150 ₽/м³, мин. 3 500 ₽)
+        </button>
+      </div>
+
+      <!-- Блок для установки на GitHub Pages и включения офлайн-режима -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">GitHub Pages и офлайн-кэш</span>
+        </div>
+        <div id="pwaStatusBox" class="pwa-status-box">Чтобы заработал офлайн-кэш и иконка без сброса — залейте index.html и sw.js на GitHub Pages.</div>
+        <div class="btn-grid-2">
+          <button type="button" class="chip-btn" id="copySwBtn">Скопировать sw.js<small>для офлайна</small></button>
+          <button type="button" class="chip-btn" id="downloadIndexBtn">Скачать index.html<small>сам сайт</small></button>
+        </div>
+        <p class="hint-text">
+          Залейте на GitHub 2 файла: <b>index.html</b> и <b>sw.js</b>. После этого откройте ссылку в Safari → «Поделиться» → <b>На экран «Домой»</b> — приложение будет работать без интернета и ничего не сбросит при сворачивании.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Нижняя навигация -->
+  <nav class="bottom-nav" aria-label="Навигация">
+    <button type="button" class="nav-item active" data-tab="tab-calc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+        <line x1="8" y1="6" x2="16" y2="6"></line>
+        <line x1="8" y1="10" x2="8" y2="10.01"></line>
+        <line x1="12" y1="10" x2="12" y2="10.01"></line>
+        <line x1="16" y1="10" x2="16" y2="10.01"></line>
+        <line x1="8" y1="14" x2="8" y2="14.01"></line>
+        <line x1="12" y1="14" x2="12" y2="14.01"></line>
+        <line x1="16" y1="14" x2="16" y2="14.01"></line>
+        <line x1="8" y1="18" x2="16" y2="18"></line>
+      </svg>
+      <span>Расчёт</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-templates">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span>Шаблоны</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="tab-orders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+      </svg>
+      <span>Заказы</span>
+    </button>
+  </nav>
+
+  
+
+<script>
+function runSnegoschetchikApp() {
+      'use strict';
+
+      // Код Service Worker (sw.js) — кэширует страницу для 100% работы без интернета
+      var SW_SOURCE_CODE = [
+        "const CACHE_NAME = 'snegoschetchik-pwa-v1';",
+        "const ASSETS = ['./', './index.html'];",
+        "",
+        "self.addEventListener('install', (event) => {",
+        "  event.waitUntil(",
+        "    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))",
+        "  );",
+        "  self.skipWaiting();",
+        "});",
+        "",
+        "self.addEventListener('activate', (event) => {",
+        "  event.waitUntil(",
+        "    caches.keys().then((keys) =>",
+        "      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))",
+        "    )",
+        "  );",
+        "  self.clients.claim();",
+        "});",
+        "",
+        "self.addEventListener('fetch', (event) => {",
+        "  if (event.request.method !== 'GET') return;",
+        "  event.respondWith(",
+        "    fetch(event.request)",
+        "      .then((res) => {",
+        "        if (res && res.status === 200) {",
+        "          const copy = res.clone();",
+        "          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));",
+        "        }",
+        "        return res;",
+        "      })",
+        "      .catch(() => caches.match(event.request).then((r) => r || caches.match('./index.html')))",
+        "  );",
+        "});"
+      ].join('\n');
+
+      /**
+       * Рисует чёткую PNG-иконку 180×180 на Canvas для рабочего стола iPhone и Android-манифеста.
+       */
+      function setupAppIconsAndManifest() {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = 180;
+          canvas.height = 180;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          // Тёмный зимний градиентный фон
+          var grad = ctx.createLinearGradient(0, 0, 180, 180);
+          grad.addColorStop(0, '#1e3a8a');
+          grad.addColorStop(1, '#0b1120');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 180, 180);
+
+          // Снежинка
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 10;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(90, 28); ctx.lineTo(90, 152);
+          ctx.moveTo(28, 90); ctx.lineTo(152, 90);
+          ctx.moveTo(46, 46); ctx.lineTo(134, 134);
+          ctx.moveTo(134, 46); ctx.lineTo(46, 134);
+          ctx.stroke();
+
+          // Черенок лопаты
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(128, 36);
+          ctx.lineTo(128, 100);
+          ctx.stroke();
+
+          // Ковш лопаты
+          ctx.fillStyle = '#f59e0b';
+          ctx.strokeStyle = '#0b1120';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(104, 96, 48, 56, 10) : ctx.rect(104, 96, 48, 56);
+          ctx.fill();
+          ctx.stroke();
+
+          var pngUrl = canvas.toDataURL('image/png');
+          var appleLink = document.getElementById('appleIconLink');
+          if (appleLink) appleLink.setAttribute('href', pngUrl);
+
+          // Генерируем встроенный Web App Manifest (для Android Chrome и PWA)
+          var manifestObj = {
+            name: 'СнегоСчётчик — Бригадный расчёт',
+            short_name: 'СнегоСчётчик',
+            start_url: window.location.href,
+            display: 'standalone',
+            background_color: '#0b1120',
+            theme_color: '#0b1120',
+            icons: [
+              { src: pngUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          var manifestLink = document.getElementById('manifestLink');
+          if (manifestLink) {
+            manifestLink.setAttribute(
+              'href',
+              'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj))
+            );
+          }
+        } catch (e) {}
+      }
+
+      /**
+       * Регистрирует ./sw.js, если приложение запущено на HTTPS (GitHub Pages) или localhost.
+       */
+      function registerOfflineServiceWorker() {
+        var dot = document.getElementById('offlineDot');
+        var label = document.getElementById('offlineLabel');
+        var box = document.getElementById('pwaStatusBox');
+
+        function setStatus(isReady, shortText, longText) {
+          if (dot) dot.classList.toggle('ready', isReady);
+          if (label) label.textContent = shortText;
+          if (box) {
+            box.classList.toggle('ok', isReady);
+            box.textContent = longText;
+          }
+        }
+
+        var isSecureHost = (window.location.protocol === 'https:' || window.location.hostname === 'localhost');
+        if (!('serviceWorker' in navigator) || !isSecureHost) {
+          setStatus(
+            false,
+            'Предпросмотр (нужен GitHub)',
+            'Чтобы заработал офлайн-кэш и иконка без сброса — залейте index.html и sw.js на GitHub Pages.'
+          );
+          return;
+        }
+
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then(function () {
+            setStatus(
+              true,
+              'Офлайн готов • Бригада',
+              '✓ Офлайн-кэш активен! Приложение сохранено в памяти телефона и будет открываться даже без интернета.'
+            );
+          })
+          .catch(function () {
+            setStatus(
+              false,
+              'Онлайн (добавьте sw.js)',
+              'Файл sw.js пока не найден рядом с index.html. Нажмите «Скопировать sw.js» ниже и создайте файл sw.js в репозитории GitHub.'
+            );
+          });
+      }
+
+      function initApp() {
+        setupAppIconsAndManifest();
+        registerOfflineServiceWorker();
+
+        var STORAGE_SETTINGS = 'snegoschetchik_settings_v2';
+        var STORAGE_ORDERS = 'snegoschetchik_orders_v2';
+        var STORAGE_DRAFT = 'snegoschetchik_draft_v2';
+        var DEFAULT_SETTINGS = { baseRate: 150, minPrice: 3500 };
+
+        // Безопасные обёртки для localStorage
+        function readJSON(key, fallback) {
+          try {
+            var raw = window.localStorage.getItem(key);
+            if (raw) return JSON.parse(raw);
+          } catch (e) {}
+          return fallback;
+        }
+
+        function writeJSON(key, val) {
+          try {
+            window.localStorage.setItem(key, JSON.stringify(val));
+          } catch (e) {}
+        }
+
+        var savedSettings = readJSON(STORAGE_SETTINGS, null);
+        var savedDraft = readJSON(STORAGE_DRAFT, null);
+        var savedOrders = readJSON(STORAGE_ORDERS, []);
+        if (!Array.isArray(savedOrders)) savedOrders = [];
+
+        // Состояние приложения (восстанавливается после сворачивания)
+        var state = {
+          area: (savedDraft && Number(savedDraft.area)) || 100,
+          height: (savedDraft && Number(savedDraft.height)) || 25,
+          kSnow: (savedDraft && Number(savedDraft.kSnow)) || 1.0,
+          kCarry: (savedDraft && Number(savedDraft.kCarry)) || 1.0,
+          fuelExtra: (savedDraft && Number(savedDraft.fuelExtra)) || 0,
+          crewSize: (savedDraft && Number(savedDraft.crewSize)) || 3,
+          replyMode: (savedDraft && savedDraft.replyMode === 'fix') ? 'fix' : 'range',
+          settings: {
+            baseRate: (savedSettings && Number(savedSettings.baseRate)) || DEFAULT_SETTINGS.baseRate,
+            minPrice: (savedSettings && Number(savedSettings.minPrice)) || DEFAULT_SETTINGS.minPrice
+          },
+          orders: savedOrders
+        };
+
+        function saveDraft() {
+          writeJSON(STORAGE_DRAFT, {
+            area: state.area,
+            height: state.height,
+            kSnow: state.kSnow,
+            kCarry: state.kCarry,
+            fuelExtra: state.fuelExtra,
+            crewSize: state.crewSize,
+            replyMode: state.replyMode
+          });
+        }
+
+        function saveSettings() {
+          writeJSON(STORAGE_SETTINGS, state.settings);
+        }
+
+        function saveOrders() {
+          writeJSON(STORAGE_ORDERS, state.orders);
+        }
+
+        function fmt(num) {
+          return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        // Уведомление (Toast)
+        var toastTimer = null;
+        function showToast(msg) {
+          var toast = document.getElementById('toast');
+          if (!toast) return;
+          toast.textContent = msg;
+          toast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toast.classList.remove('show');
+          }, 2000);
+        }
+
+        // Копирование текста (сначала execCommand для надёжности в iframe/iOS, затем Clipboard API)
+        function copyText(text, successMsg) {
+          var ok = false;
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (e) {
+            ok = false;
+          }
+
+          if (ok) {
+            showToast(successMsg || 'Скопировано!');
+            return;
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showToast(successMsg || 'Скопировано!');
+            }).catch(function () {
+              showToast('Выделите текст и скопируйте вручную');
+            });
+          } else {
+            showToast('Выделите текст и скопируйте вручную');
+          }
+        }
+
+        // Расчёт стоимости и времени
+        function calculate() {
+          var S = Math.max(1, Number(state.area) || 0);
+          var h = Math.max(1, Number(state.height) || 0);
+          var V = S * (h / 100);
+          var rawPrice = V * state.settings.baseRate * state.kSnow * state.kCarry;
+          var roundedRaw = Math.ceil(rawPrice / 500) * 500;
+          var isMin = roundedRaw <= state.settings.minPrice;
+          var baseTotal = Math.max(state.settings.minPrice, roundedRaw);
+          var total = baseTotal + state.fuelExtra;
+          var perPerson = Math.round(total / state.crewSize);
+
+          var rawTime = (V * state.kSnow * state.kCarry) / (5 * state.crewSize);
+          var timeHours = Math.max(0.5, Math.round(rawTime * 2) / 2);
+
+          return {
+            V: V,
+            total: total,
+            perPerson: perPerson,
+            timeHours: timeHours,
+            isMin: isMin
+          };
+        }
+
+        function getCrewWord(n) {
+          return n === 2 ? 'вдвоём' : n === 3 ? 'втроём' : 'вчетвером';
+        }
+
+        function buildReplyText(res) {
+          var timeStr = res.timeHours + ' ч';
+          var crewWord = getCrewWord(state.crewSize);
+
+          if (state.replyMode === 'range') {
+            var minBound = Math.max(state.settings.minPrice + state.fuelExtra, res.total - 500);
+            var maxBound = res.total + 500;
+            return 'Здравствуйте! По вашим параметрам (примерно ' + state.area + ' м², снег ~' + state.height + ' см) ориентировочно выйдет ' + fmt(minBound) + ' – ' + fmt(maxBound) + ' ₽ под ключ. Приедем ' + crewWord + ' со всем инструментом, управимся примерно за ' + timeStr + '. Точную сумму зафиксируем на месте за минуту, как увидим снег. На какое время вам удобно?';
+          }
+          return 'Здравствуйте! По вашим параметрам (примерно ' + state.area + ' м², снег ~' + state.height + ' см) стоимость под ключ — ровно ' + fmt(res.total) + ' ₽, цену на месте не поднимаем. Приедем ' + crewWord + ' со своим инструментом, закроем всё примерно за ' + timeStr + '. На какое время вас записать?';
+        }
+
+        function syncGroupActive(groupId, dataAttr, currentVal) {
+          var group = document.getElementById(groupId);
+          if (!group) return;
+          var btns = group.querySelectorAll('button');
+          for (var i = 0; i < btns.length; i++) {
+            var val = btns[i].getAttribute('data-' + dataAttr);
+            btns[i].classList.toggle('active', String(val) === String(currentVal) || Number(val) === Number(currentVal));
+          }
+        }
+
+        function syncAllControlsFromState() {
+          document.getElementById('areaInput').value = state.area;
+          document.getElementById('areaSlider').value = Math.min(300, Math.max(20, state.area));
+          document.getElementById('heightSlider').value = state.height;
+
+          syncGroupActive('snowGroup', 'k', state.kSnow);
+          syncGroupActive('carryGroup', 'k', state.kCarry);
+          syncGroupActive('fuelGroup', 'fuel', state.fuelExtra);
+          syncGroupActive('crewGroup', 'crew', state.crewSize);
+          syncGroupActive('replyModeGroup', 'mode', state.replyMode);
+        }
+
+        function updateCalcUI() {
+          var res = calculate();
+
+          document.getElementById('totalPriceDisplay').textContent = fmt(res.total) + ' ₽';
+          document.getElementById('minBadge').classList.toggle('visible', res.isMin);
+          document.getElementById('perPersonLabel').textContent = 'Каждому (×' + state.crewSize + ')';
+          document.getElementById('perPersonDisplay').textContent = fmt(res.perPerson) + ' ₽';
+          document.getElementById('volumeDisplay').textContent = res.V.toFixed(1) + ' м³';
+          document.getElementById('timeDisplay').textContent = '~' + res.timeHours + ' ч';
+
+          document.getElementById('areaBadge').textContent = state.area + ' м²';
+          document.getElementById('heightBadge').textContent = state.height + ' см';
+          document.getElementById('replyPreview').textContent = buildReplyText(res);
+
+          // Подсветка пресетов высоты
+          var presets = document.querySelectorAll('.height-preset');
+          for (var i = 0; i < presets.length; i++) {
+            presets[i].classList.toggle('active', Number(presets[i].getAttribute('data-val')) === state.height);
+          }
+
+          // Обновляем шаблон №2 под актуальный размер бригады
+          var tpl2 = document.getElementById('tpl-2');
+          if (tpl2) {
+            tpl2.textContent = 'Понимаю вас, но мы выезжаем бригадой из ' + state.crewSize + ' человек со своим инструментом и закрываем участок быстро и аккуратно, без царапин по плитке и машинам. Дешевле этой суммы ' + getCrewWord(state.crewSize) + ' просто нет смысла ехать — время и дорога не окупятся. Если надумаете — пишите, будем рады помочь!';
+          }
+
+          saveDraft();
+        }
+
+        function renderOrders() {
+          var list = document.getElementById('ordersList');
+          var totalDone = 0;
+          var totalPerPersonSum = 0;
+
+          for (var i = 0; i < state.orders.length; i++) {
+            var ord = state.orders[i];
+            if (ord.done) {
+              totalDone += ord.total;
+              totalPerPersonSum += Math.round(ord.total / ord.crewSize);
+            }
+          }
+
+          document.getElementById('statTotalEarned').textContent = fmt(totalDone) + ' ₽';
+          document.getElementById('statPerPerson').textContent = fmt(totalPerPersonSum) + ' ₽';
+
+          if (state.orders.length === 0) {
+            list.innerHTML = '<div class="empty-state">Пока пусто. Нажмите «+ Записать в заказы» на вкладке «Расчёт», чтобы сохранить объект.</div>';
+            return;
+          }
+
+          var html = '';
+          for (var j = 0; j < state.orders.length; j++) {
+            var o = state.orders[j];
+            html +=
+              '<div class="order-item ' + (o.done ? 'done' : '') + '">' +
+                '<div class="order-top">' +
+                  '<div class="order-address">' + escapeHtml(o.address || 'Без адреса') + '</div>' +
+                  '<div class="order-price">' + fmt(o.total) + ' ₽</div>' +
+                '</div>' +
+                '<div class="order-meta">' +
+                  escapeHtml(o.date) + ' • ' + o.area + ' м², ' + o.height + ' см • ' + o.crewSize + ' чел (по ' + fmt(Math.round(o.total / o.crewSize)) + ' ₽)' +
+                '</div>' +
+                '<div class="order-actions">' +
+                  '<button type="button" class="status-btn ' + (o.done ? 'is-done' : '') + '" data-action="toggle" data-id="' + escapeHtml(o.id) + '">' +
+                    (o.done ? '✓ Выполнен' : '○ В работе') +
+                  '</button>' +
+                  '<button type="button" class="share-order-btn" data-action="share" data-id="' + escapeHtml(o.id) + '">В чат</button>' +
+                  '<button type="button" class="del-btn" data-action="delete" data-id="' + escapeHtml(o.id) + '">Удалить</button>' +
+                '</div>' +
+              '</div>';
+          }
+          list.innerHTML = html;
+        }
+
+        // ==================== ОБРАБОТЧИКИ СОБЫТИЙ ====================
+
+        // Навигация по вкладкам
+        var navItems = document.querySelectorAll('.nav-item');
+        for (var n = 0; n < navItems.length; n++) {
+          navItems[n].addEventListener('click', function () {
+            var targetId = this.getAttribute('data-tab');
+            var allNav = document.querySelectorAll('.nav-item');
+            var allPanes = document.querySelectorAll('.tab-pane');
+            for (var k = 0; k < allNav.length; k++) allNav[k].classList.remove('active');
+            for (var p = 0; p < allPanes.length; p++) allPanes[p].classList.remove('active');
+            this.classList.add('active');
+            var pane = document.getElementById(targetId);
+            if (pane) pane.classList.add('active');
+            window.scrollTo(0, 0);
+          });
+        }
+
+        // Кнопка «Бригаде» (поделиться ссылкой на калькулятор)
+        document.getElementById('shareAppBtn').addEventListener('click', function () {
+          var url = window.location.href;
+          var shareText = 'Наш калькулятор расчёта чистки снега (добавь на экран «Домой» в Safari, работает без интернета): ' + url;
+          if (navigator.share && window.location.protocol === 'https:') {
+            navigator.share({
+              title: 'СнегоСчётчик — Калькулятор бригады',
+              text: 'Добавь на экран «Домой» в Safari — работает без интернета',
+              url: url
+            }).catch(function () {});
+          } else {
+            copyText(shareText, 'Ссылка скопирована — кидайте в чат!');
+          }
+        });
+
+        // Площадь
+        var areaSlider = document.getElementById('areaSlider');
+        var areaInput = document.getElementById('areaInput');
+
+        function setArea(val) {
+          var num = Math.max(5, Math.min(2000, Number(val) || 20));
+          state.area = num;
+          areaInput.value = num;
+          areaSlider.value = Math.min(300, Math.max(20, num));
+          updateCalcUI();
+        }
+
+        areaSlider.addEventListener('input', function () { setArea(this.value); });
+        areaSlider.addEventListener('change', function () { setArea(this.value); });
+
+        areaInput.addEventListener('input', function () {
+          var val = Number(this.value);
+          if (!isNaN(val) && val > 0) {
+            state.area = Math.min(2000, val);
+            areaSlider.value = Math.min(300, Math.max(20, state.area));
+            updateCalcUI();
+          }
+        });
+        areaInput.addEventListener('blur', function () { setArea(this.value); });
+
+        document.getElementById('btnAddCar').addEventListener('click', function () { setArea(state.area + 15); });
+        document.getElementById('btnAddPath').addEventListener('click', function () { setArea(state.area + 10); });
+        document.getElementById('btnResetArea').addEventListener('click', function () { setArea(20); });
+
+        // Высота снега
+        var heightSlider = document.getElementById('heightSlider');
+        function setHeight(val) {
+          state.height = Math.max(10, Math.min(70, Number(val) || 25));
+          heightSlider.value = state.height;
+          updateCalcUI();
+        }
+        heightSlider.addEventListener('input', function () { setHeight(this.value); });
+        heightSlider.addEventListener('change', function () { setHeight(this.value); });
+
+        var heightPresetBtns = document.querySelectorAll('.height-preset');
+        for (var hIdx = 0; hIdx < heightPresetBtns.length; hIdx++) {
+          heightPresetBtns[hIdx].addEventListener('click', function () {
+            setHeight(this.getAttribute('data-val'));
+          });
+        }
+
+        // Группы переключателей
+        function bindGroup(groupId, dataAttr, onSelect) {
+          var group = document.getElementById(groupId);
+          if (!group) return;
+          var btns = group.querySelectorAll('button');
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].addEventListener('click', function () {
+              for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+              this.classList.add('active');
+              onSelect(this.getAttribute('data-' + dataAttr));
+              updateCalcUI();
+            });
+          }
+        }
+
+        bindGroup('snowGroup', 'k', function (val) { state.kSnow = Number(val); });
+        bindGroup('carryGroup', 'k', function (val) { state.kCarry = Number(val); });
+        bindGroup('fuelGroup', 'fuel', function (val) { state.fuelExtra = Number(val); });
+        bindGroup('crewGroup', 'crew', function (val) { state.crewSize = Number(val); });
+        bindGroup('replyModeGroup', 'mode', function (val) { state.replyMode = val; });
+
+        // Копирование ответа Авито и шаблонов
+        document.getElementById('copyReplyBtn').addEventListener('click', function () {
+          copyText(document.getElementById('replyPreview').textContent, 'Ответ скопирован!');
+        });
+
+        var tplBtns = document.querySelectorAll('.copy-tpl-btn');
+        for (var t = 0; t < tplBtns.length; t++) {
+          tplBtns[t].addEventListener('click', function () {
+            var targetEl = document.getElementById(this.getAttribute('data-target'));
+            if (targetEl) copyText(targetEl.textContent, 'Шаблон скопирован!');
+          });
+        }
+
+        // Модалка сохранения заказа
+        var orderModal = document.getElementById('orderModal');
+        var orderAddressInput = document.getElementById('orderAddressInput');
+
+        function confirmSaveOrder() {
+          var res = calculate();
+          var now = new Date();
+          var dd = ('0' + now.getDate()).slice(-2);
+          var mm = ('0' + (now.getMonth() + 1)).slice(-2);
+          var hh = ('0' + now.getHours()).slice(-2);
+          var min = ('0' + now.getMinutes()).slice(-2);
+
+          state.orders.unshift({
+            id: String(Date.now()),
+            address: orderAddressInput.value.trim() || 'Участок (без адреса)',
+            date: dd + '.' + mm + ' ' + hh + ':' + min,
+            area: state.area,
+            height: state.height,
+            crewSize: state.crewSize,
+            total: res.total,
+            done: false
+          });
+          saveOrders();
+          renderOrders();
+          orderModal.classList.remove('open');
+          showToast('Заказ записан!');
+        }
+
+        document.getElementById('saveOrderBtn').addEventListener('click', function () {
+          orderAddressInput.value = '';
+          orderModal.classList.add('open');
+          setTimeout(function () { orderAddressInput.focus(); }, 60);
+        });
+
+        document.getElementById('cancelOrderBtn').addEventListener('click', function () {
+          orderModal.classList.remove('open');
+        });
+
+        orderModal.addEventListener('click', function (e) {
+          if (e.target === orderModal) orderModal.classList.remove('open');
+        });
+
+        document.getElementById('confirmOrderBtn').addEventListener('click', confirmSaveOrder);
+
+        orderAddressInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') confirmSaveOrder();
+        });
+
+        // Действия по карточкам заказов
+        document.getElementById('ordersList').addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('button') : e.target;
+          if (!btn || btn.tagName !== 'BUTTON') return;
+          var id = btn.getAttribute('data-id');
+          var action = btn.getAttribute('data-action');
+
+          if (action === 'toggle') {
+            for (var i = 0; i < state.orders.length; i++) {
+              if (state.orders[i].id === id) {
+                state.orders[i].done = !state.orders[i].done;
+                break;
+              }
+            }
+            saveOrders();
+            renderOrders();
+          } else if (action === 'share') {
+            for (var s = 0; s < state.orders.length; s++) {
+              if (state.orders[s].id === id) {
+                var item = state.orders[s];
+                var msg = 'Заказ: ' + item.address + '\nПараметры: ' + item.area + ' м², снег ~' + item.height + ' см\nСумма: ' + fmt(item.total) + ' ₽ (' + item.crewSize + ' чел — по ' + fmt(Math.round(item.total / item.crewSize)) + ' ₽ на брата)';
+                copyText(msg, 'Сводка заказа скопирована!');
+                break;
+              }
+            }
+          } else if (action === 'delete') {
+            state.orders = state.orders.filter(function (o) { return o.id !== id; });
+            saveOrders();
+            renderOrders();
+            showToast('Заказ удалён');
+          }
+        });
+
+        // Настройки тарифов
+        var settingBaseRate = document.getElementById('settingBaseRate');
+        var settingMinPrice = document.getElementById('settingMinPrice');
+
+        function syncSettingsInputs() {
+          settingBaseRate.value = state.settings.baseRate;
+          settingMinPrice.value = state.settings.minPrice;
+        }
+
+        settingBaseRate.addEventListener('input', function () {
+          var v = Number(this.value);
+          if (!isNaN(v) && v >= 50) {
+            state.settings.baseRate = v;
+            saveSettings();
+            updateCalcUI();
+          }
+        });
+
+        settingMinPrice.addEventListener('input', function () {
+          var v = Number(this.value);
+          if (!isNaN(v) && v >= 500) {
+            state.settings.minPrice = v;
+            saveSettings();
+            updateCalcUI();
+          }
+        });
+
+        document.getElementById('resetSettingsBtn').addEventListener('click', function () {
+          state.settings = { baseRate: DEFAULT_SETTINGS.baseRate, minPrice: DEFAULT_SETTINGS.minPrice };
+          saveSettings();
+          syncSettingsInputs();
+          updateCalcUI();
+          showToast('Тарифы сброшены');
+        });
+
+        // Кнопки для быстрого деплоя на GitHub Pages
+        document.getElementById('copySwBtn').addEventListener('click', function () {
+          copyText(SW_SOURCE_CODE, 'Код sw.js скопирован!');
+        });
+
+        document.getElementById('downloadIndexBtn').addEventListener('click', function () {
+          try {
+            var docClone = document.documentElement.cloneNode(true);
+            var oldScripts = docClone.querySelectorAll('script');
+            for (var s = 0; s < oldScripts.length; s++) oldScripts[s].parentNode.removeChild(oldScripts[s]);
+
+            // Очищаем динамические временные состояния перед экспортом
+            var toastClone = docClone.querySelector('#toast');
+            if (toastClone) toastClone.classList.remove('show');
+            var modalClone = docClone.querySelector('#orderModal');
+            if (modalClone) modalClone.classList.remove('open');
+            var ordersClone = docClone.querySelector('#ordersList');
+            if (ordersClone) ordersClone.innerHTML = '';
+            var appleClone = docClone.querySelector('#appleIconLink');
+            if (appleClone) appleClone.setAttribute('href', '');
+            var manifestClone = docClone.querySelector('#manifestLink');
+            if (manifestClone) manifestClone.setAttribute('href', '');
+
+            var panesClone = docClone.querySelectorAll('.tab-pane');
+            for (var p = 0; p < panesClone.length; p++) {
+              panesClone[p].classList.toggle('active', panesClone[p].id === 'tab-calc');
+            }
+            var navClone = docClone.querySelectorAll('.nav-item');
+            for (var nv = 0; nv < navClone.length; nv++) {
+              navClone[nv].classList.toggle('active', navClone[nv].getAttribute('data-tab') === 'tab-calc');
+            }
+
+            var freshScript = document.createElement('script');
+            freshScript.textContent = '\n' + runSnegoschetchikApp.toString() + '\nrunSnegoschetchikApp();\n';
+            docClone.querySelector('body').appendChild(freshScript);
+
+            var blob = new Blob(['<!DOCTYPE html>\n' + docClone.outerHTML], { type: 'text/html;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement('a');
+            link.href = url;
+            link.download = 'index.html';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+            showToast('Файл index.html сохранён!');
+          } catch (e) {
+            showToast('Скопируйте код из редактора');
+          }
+        });
+
+        // Первый запуск и восстановление сохранённого черновика
+        syncSettingsInputs();
+        syncAllControlsFromState();
+        updateCalcUI();
+        renderOrders();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    }
+runSnegoschetchikApp();
+</script></body></html>
